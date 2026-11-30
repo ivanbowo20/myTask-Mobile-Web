@@ -2,12 +2,14 @@
 import { cookies } from "next/headers";
 import "./globals.css";
 import ToastProvider from "@/components/ui/ToastProvider";
+import ChunkErrorRecovery from "@/components/ui/ChunkErrorRecovery";
 import { ThemeProvider } from "@/lib/theme-context";
 import ThemeBackground from "@/components/theme/ThemeBackground";
 import ThemeModal from "@/components/theme/ThemeModal";
 import {
   DEFAULT_THEME_ID,
   THEME_COOKIE_NAME,
+  THEME_PREVIOUS_COOKIE_NAME,
   resolveThemeId,
   getThemeById,
   getThemeCssVars,
@@ -15,16 +17,20 @@ import {
 } from "@/lib/themes";
 
 const Analytics = () => null;
-const THEME_INIT_SCRIPT = buildThemeInitScript();
 const IS_PROD = process.env.NODE_ENV === "production";
 
 async function getServerTheme() {
   try {
     const cookieStore = await cookies();
     const rawTheme = cookieStore.get(THEME_COOKIE_NAME)?.value;
-    return getThemeById(resolveThemeId(rawTheme));
+    const prevTheme = cookieStore.get(THEME_PREVIOUS_COOKIE_NAME)?.value;
+    const resolvedId = resolveThemeId(rawTheme, {
+      fallbackId: prevTheme,
+      isServer: true,
+    });
+    return getThemeById(resolvedId, { fallbackId: prevTheme, isServer: true });
   } catch {
-    return getThemeById(DEFAULT_THEME_ID);
+    return getThemeById(DEFAULT_THEME_ID, { isServer: true });
   }
 }
 
@@ -80,6 +86,7 @@ export default async function RootLayout({ children }) {
   const initialThemeObj = await getServerTheme();
   const colorScheme = initialThemeObj.isLight ? "light" : "dark";
   const initialThemeVars = getThemeCssVars(initialThemeObj);
+  const themeInitScript = buildThemeInitScript();
 
   return (
     <html
@@ -93,11 +100,12 @@ export default async function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: THEME_INIT_SCRIPT,
+            __html: themeInitScript,
           }}
         />
       </head>
       <body className="min-h-[100dvh] text-[var(--text-primary)] font-sans antialiased relative bg-[var(--theme-base-bg)]">
+        <ChunkErrorRecovery />
         <ThemeProvider initialTheme={initialThemeObj.id}>
           {/* Dynamic Theme Background Canvas with WCAG AA Scrim Mask */}
           <ThemeBackground />

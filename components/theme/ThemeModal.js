@@ -7,7 +7,14 @@ import { useTheme } from '@/lib/theme-context';
 import { cn, lockBodyScroll, unlockBodyScroll } from '@/lib/utils';
 
 export default function ThemeModal() {
-  const { isThemeModalOpen, closeThemeModal, theme, setTheme, themes } = useTheme();
+  const {
+    isThemeModalOpen,
+    closeThemeModal,
+    theme,
+    setTheme,
+    featuredThemes,
+    regularThemes,
+  } = useTheme();
   const modalRef = useRef(null);
   const previousActiveElement = useRef(null);
 
@@ -182,9 +189,165 @@ export default function ThemeModal() {
               </button>
             </div>
 
+            {/* Seasonal Featured Theme Banner (Hanya tampil saat periode event aktif atau env bypass) */}
+            {featuredThemes.length > 0 && (
+              <div className="pt-5 space-y-3">
+                {featuredThemes.map((t) => {
+                  const isActive = theme === t.id;
+
+                  return (
+                    <motion.button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTheme(t.id)}
+                      aria-pressed={isActive}
+                      whileHover={{ y: -2, scale: 1.005 }}
+                      whileTap={{ scale: 0.99 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                      className={cn(
+                        'relative w-full grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 text-left rounded-2xl p-4 transition-all duration-200 cursor-pointer group min-h-[44px]',
+                        isActive
+                          ? 'border-2 border-[var(--theme-accent,#C81E45)] bg-[var(--theme-glow-subtle,rgba(200,30,69,0.16))] shadow-[0_0_24px_rgba(0,0,0,0.45),0_0_12px_var(--theme-glow,rgba(200,30,69,0.35))]'
+                          : 'border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:border-[var(--glass-border-hover)] hover:brightness-105'
+                      )}
+                    >
+                      {/* Miniature Pixel Art Preview — Christmas Square */}
+                      <div className="relative w-full h-28 md:h-full min-h-[112px] rounded-xl overflow-hidden border border-white/[0.12] bg-gradient-to-b from-[#060B18] via-[#0B152E] to-[#122142] flex items-center justify-center shrink-0">
+                        {/* Bintang & Salju Piksel */}
+                        <div className="absolute top-2 left-5 w-1 h-1 bg-[#F8FAFC] opacity-90" />
+                        <div className="absolute top-4 left-12 w-1 h-1 bg-[#BFDBFE] opacity-80" />
+                        <div className="absolute top-3 right-8 w-1 h-1 bg-[#FEF08A] opacity-90" />
+                        <div className="absolute top-6 right-16 w-1 h-1 bg-[#F8FAFC] opacity-75" />
+
+                        {/* Siluet Pencakar Langit NYC Kiri & Kanan */}
+                        <div className="absolute bottom-5 left-2 w-8 h-16 bg-[#0C1428] border-t-2 border-[#F8FAFC]">
+                          <div className="grid grid-cols-2 gap-1 p-1.5 pt-2">
+                            <span className="w-1.5 h-2 bg-[#FDE047]" />
+                            <span className="w-1.5 h-2 bg-[#101A32]" />
+                            <span className="w-1.5 h-2 bg-[#FBBF24]" />
+                            <span className="w-1.5 h-2 bg-[#FDE047]" />
+                            <span className="w-1.5 h-2 bg-[#101A32]" />
+                            <span className="w-1.5 h-2 bg-[#FEF08A]" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-5 left-11 w-7 h-11 bg-[#0C1428] border-t-2 border-[#F8FAFC]">
+                          <div className="grid grid-cols-2 gap-1 p-1 pt-1.5">
+                            <span className="w-1.5 h-1.5 bg-[#FDE047]" />
+                            <span className="w-1.5 h-1.5 bg-[#FBBF24]" />
+                            <span className="w-1.5 h-1.5 bg-[#101A32]" />
+                            <span className="w-1.5 h-1.5 bg-[#FDE047]" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-5 right-11 w-7 h-12 bg-[#0C1428] border-t-2 border-[#F8FAFC]">
+                          <div className="grid grid-cols-2 gap-1 p-1 pt-1.5">
+                            <span className="w-1.5 h-1.5 bg-[#FEF08A]" />
+                            <span className="w-1.5 h-1.5 bg-[#101A32]" />
+                            <span className="w-1.5 h-1.5 bg-[#FDE047]" />
+                            <span className="w-1.5 h-1.5 bg-[#FBBF24]" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-5 right-2 w-8 h-18 bg-[#0C1428] border-t-2 border-[#F8FAFC]">
+                          <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-0.5 h-2.5 bg-[#334155]">
+                            <span className="block -mt-0.5 -ml-[1px] w-1 h-1 bg-[#EF4444]" />
+                          </div>
+                          <div className="grid grid-cols-2 gap-1 p-1.5 pt-2">
+                            <span className="w-1.5 h-2 bg-[#FBBF24]" />
+                            <span className="w-1.5 h-2 bg-[#FDE047]" />
+                            <span className="w-1.5 h-2 bg-[#101A32]" />
+                            <span className="w-1.5 h-2 bg-[#FEF08A]" />
+                            <span className="w-1.5 h-2 bg-[#FDE047]" />
+                            <span className="w-1.5 h-2 bg-[#101A32]" />
+                          </div>
+                        </div>
+
+                        {/* Pohon Natal Pixel Tengah + Bintang Emas + Kado */}
+                        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                          <div className="w-2.5 h-2.5 bg-[#FACC15] shadow-[0_0_10px_#FACC15] mb-0.5" />
+                          <div className="w-3 h-2 bg-[#123824]" />
+                          <div className="w-6 h-2.5 bg-[#1A4E31] relative">
+                            <span className="absolute left-1 top-1 w-1 h-1 bg-[#F43F5E]" />
+                            <span className="absolute right-1 top-0.5 w-1 h-1 bg-[#FACC15]" />
+                          </div>
+                          <div className="w-9 h-3 bg-[#123824] relative">
+                            <span className="absolute left-2 top-1 w-1 h-1 bg-[#38BDF8]" />
+                            <span className="absolute right-2 top-1.5 w-1 h-1 bg-[#F43F5E]" />
+                          </div>
+                          <div className="w-12 h-3.5 bg-[#0B2416] relative">
+                            <span className="absolute left-2.5 top-1 w-1 h-1 bg-[#FACC15]" />
+                            <span className="absolute left-6 top-1.5 w-1 h-1 bg-[#34D399]" />
+                            <span className="absolute right-2.5 top-1 w-1 h-1 bg-[#FEF08A]" />
+                          </div>
+                          <div className="flex items-end gap-0.5">
+                            <span className="w-2 h-2 bg-[#BE123C] border-t border-[#FACC15]" />
+                            <span className="w-2 h-2 bg-[#2B180C]" />
+                            <span className="w-2.5 h-2 bg-[#15803D] border-t border-[#F8FAFC]" />
+                          </div>
+                        </div>
+
+                        {/* Jalan Aspal Malam + Taksi Kuning NYC & Sedan Maroon */}
+                        <div className="absolute bottom-0 inset-x-0 h-5 bg-[#0A1121] border-t border-[#CBD5E1]/70">
+                          <div className="absolute top-1 left-6 w-5 h-1.5 bg-[#FACC15]">
+                            <span className="absolute -right-2 top-0.5 w-2 h-1 bg-[#FEF08A]/50" />
+                          </div>
+                          <div className="absolute top-2.5 inset-x-2 border-t border-dashed border-[#E2E8F0]/50" />
+                          <div className="absolute bottom-0.5 right-7 w-5 h-1.5 bg-[#C81E45]">
+                            <span className="absolute -left-2 top-0.5 w-2 h-1 bg-[#FEF08A]/50" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Featured Info & Swatches */}
+                      <div className="flex flex-col justify-between gap-2.5 min-w-0">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-xs font-medium text-[var(--text-muted)] truncate">
+                              {t.seasonal?.periodLabel || 'Edisi Terbatas'}
+                            </p>
+                            {isActive ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--theme-accent,#C81E45)] text-white shadow-sm shrink-0 theme-active-badge">
+                                <Check className="w-3 h-3 stroke-[3]" />
+                                Aktif
+                              </span>
+                            ) : (
+                              <span className="text-xs font-medium text-[var(--theme-accent,#C81E45)] group-hover:underline shrink-0">
+                                Aktifkan tema
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-heading text-base font-bold text-[var(--text-primary)] tracking-tight">
+                            {t.name}
+                          </h3>
+                          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                            {t.description}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2.5 border-t border-[var(--glass-border)]">
+                          <div className="flex items-center gap-1.5">
+                            {t.swatchColors.map((color, idx) => (
+                              <span
+                                key={idx}
+                                className="w-3.5 h-3.5 rounded-full border border-white/[0.16] shadow-sm"
+                                style={{ backgroundColor: color }}
+                                title={color}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            {t.tagline}
+                          </span>
+                        </div>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Theme Swatch Cards Grid (Responsif 1 kolom mobile, 2 tablet, 3 laptop, 5 desktop) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-5 pb-2">
-              {themes.map((t) => {
+              {regularThemes.map((t) => {
                 const isActive = theme === t.id;
 
                 return (

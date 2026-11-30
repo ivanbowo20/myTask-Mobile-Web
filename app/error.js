@@ -5,10 +5,24 @@ import Link from "next/link";
 import { AlertTriangle, RotateCcw, ArrowLeft } from "lucide-react";
 
 export default function ErrorBoundary({ error, reset }) {
+  const isChunkError =
+    error?.name === "ChunkLoadError" ||
+    /Loading chunk [\w-]+ failed|ChunkLoadError|Unexpected token ['"]?<['"]?/i.test(
+      String(error?.message || "")
+    );
+
   useEffect(() => {
     // Log exception secara aman untuk pemantauan error client
     console.error("[APP ERROR BOUNDARY]:", error);
   }, [error]);
+
+  const handleRetry = () => {
+    if (isChunkError && typeof window !== "undefined") {
+      window.location.reload();
+      return;
+    }
+    reset();
+  };
 
   return (
     <main className="min-h-screen flex items-center justify-center p-4 relative z-10">
@@ -20,17 +34,19 @@ export default function ErrorBoundary({ error, reset }) {
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-[#FAFAFA]">Terjadi Kendala Sistem</h1>
           <p className="text-sm text-[#A1A1AA] leading-relaxed">
-            Aplikasi mengalami kendala yang tidak terduga saat memuat data. Silakan coba muat ulang atau kembali ke dashboard.
+            {isChunkError
+              ? "Versi aplikasi baru terdeteksi. Muat ulang halaman untuk menyinkronkan aset terbaru."
+              : "Aplikasi mengalami kendala yang tidak terduga saat memuat data. Silakan coba muat ulang atau kembali ke dashboard."}
           </p>
         </div>
 
         <div className="space-y-3 pt-2">
           <button
-            onClick={() => reset()}
+            onClick={handleRetry}
             className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] px-5 py-2.5 rounded-lg bg-[#FAFAFA] text-[#0A0A0A] font-semibold text-sm hover:bg-[#E4E4E7] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAFA] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            Coba Lagi
+            {isChunkError ? "Muat Ulang Halaman" : "Coba Lagi"}
           </button>
 
           <Link

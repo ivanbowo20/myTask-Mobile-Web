@@ -174,6 +174,36 @@ html[data-theme="winter-frost"] .theme-instant-backdrop {
   );
 }
 
+html[data-theme="christmas-square"] {
+  color-scheme: dark;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --theme-accent: #C81E45;
+  --theme-accent-hover: #A9173A;
+  --theme-accent-end: #E11D48;
+  --theme-fab-text: #FFFFFF;
+  --theme-glow: rgba(200, 30, 69, 0.42);
+  --theme-glow-subtle: rgba(200, 30, 69, 0.16);
+  --glass-bg: rgba(11, 18, 36, 0.78);
+  --glass-bg-hover: rgba(16, 26, 52, 0.86);
+  --glass-border: rgba(248, 250, 252, 0.14);
+  --glass-border-hover: rgba(225, 29, 72, 0.42);
+  --theme-nav-bg: rgba(9, 15, 31, 0.88);
+  --theme-base-bg: #080E1E;
+}
+
+html[data-theme="christmas-square"] .theme-instant-backdrop {
+  background: linear-gradient(
+    to bottom,
+    #060B18 0%,
+    #080F22 28%,
+    #0B152E 52%,
+    #0F1C3B 74%,
+    #0A1121 100%
+  );
+}
+
 html {
   color-scheme: dark;
   overflow-x: clip;
@@ -222,6 +252,13 @@ html[data-theme="winter-frost"] ::-moz-selection {
   color: #FFFFFF !important;
 }
 
+/* Christmas Square Maroon Selection */
+html[data-theme="christmas-square"] ::selection,
+html[data-theme="christmas-square"] ::-moz-selection {
+  background: rgba(200, 30, 69, 0.55) !important;
+  color: #FFFFFF !important;
+}
+
 /* Modal ContentEditable Specific Selection Reinforcement */
 .glass-modal [contenteditable="true"]::selection,
 .glass-modal [contenteditable="true"] *::selection {
@@ -238,6 +275,12 @@ html[data-theme="celestial-sky"] .glass-modal [contenteditable="true"] *::select
 html[data-theme="winter-frost"] .glass-modal [contenteditable="true"]::selection,
 html[data-theme="winter-frost"] .glass-modal [contenteditable="true"] *::selection {
   background: rgba(37, 99, 235, 0.50) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal [contenteditable="true"]::selection,
+html[data-theme="christmas-square"] .glass-modal [contenteditable="true"] *::selection {
+  background: rgba(200, 30, 69, 0.55) !important;
   color: #FFFFFF !important;
 }
 
@@ -1327,6 +1370,273 @@ html[data-theme="abyssal-teal"] .glass-modal {
   box-shadow: inset 0 1px 0 0 rgba(121, 206, 103, 0.20), 0 24px 64px -12px rgba(0, 0, 0, 0.85);
 }
 
+/* ============================================================ */
+/* CHRISTMAS SQUARE CONTRAST & UI HARDENING (NAVY + MAROON)     */
+/* ============================================================ */
+html[data-theme="christmas-square"] .glass-panel {
+  background: var(--glass-bg, rgba(11, 18, 36, 0.78));
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-top: 1px solid rgba(248, 250, 252, 0.22);
+  border-left: 1px solid var(--glass-border, rgba(248, 250, 252, 0.14));
+  border-right: 1px solid var(--glass-border, rgba(248, 250, 252, 0.14));
+  border-bottom: 1px solid rgba(200, 30, 69, 0.22);
+  box-shadow: 0 12px 36px -4px rgba(2, 6, 18, 0.68), inset 0 1px 0 0 rgba(248, 250, 252, 0.14);
+}
+
+html[data-theme="christmas-square"] .glass-card {
+  background: var(--glass-bg, rgba(11, 18, 36, 0.78));
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border-top: 1px solid rgba(248, 250, 252, 0.20);
+  border-left: 1px solid var(--glass-border, rgba(248, 250, 252, 0.14));
+  border-right: 1px solid var(--glass-border, rgba(248, 250, 252, 0.14));
+  border-bottom: 1px solid rgba(200, 30, 69, 0.20);
+  box-shadow: 0 6px 24px -2px rgba(2, 6, 18, 0.58), inset 0 1px 0 0 rgba(248, 250, 252, 0.12);
+}
+
+html[data-theme="christmas-square"] .glass-panel .glass-card,
+html[data-theme="christmas-square"] article.glass-card {
+  background: rgba(14, 23, 45, 0.85) !important;
+  border-top: 1px solid rgba(248, 250, 252, 0.20) !important;
+  border-left: 1px solid rgba(248, 250, 252, 0.15) !important;
+  border-right: 1px solid rgba(248, 250, 252, 0.15) !important;
+  border-bottom: 1px solid rgba(200, 30, 69, 0.22) !important;
+  box-shadow: 0 4px 18px -2px rgba(2, 6, 18, 0.54), inset 0 1px 0 0 rgba(248, 250, 252, 0.12) !important;
+}
+
+html[data-theme="christmas-square"] .glass-card:hover,
+html[data-theme="christmas-square"] .glass-panel .glass-card:hover,
+html[data-theme="christmas-square"] article.glass-card:hover {
+  background: var(--glass-bg-hover, rgba(16, 26, 52, 0.86)) !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  box-shadow: 0 12px 36px -4px rgba(2, 6, 18, 0.72), 0 0 20px rgba(200, 30, 69, 0.26), inset 0 1px 0 0 rgba(248, 250, 252, 0.20) !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal {
+  background: rgba(9, 15, 31, 0.96) !important;
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  border: 1px solid rgba(248, 250, 252, 0.16);
+  box-shadow: inset 0 1px 0 0 rgba(248, 250, 252, 0.12), 0 24px 64px -12px rgba(2, 6, 18, 0.88);
+}
+
+html[data-theme="christmas-square"] .theme-preview-tagline,
+html[data-theme="christmas-square"] .theme-preview-tagline *,
+html[data-theme="christmas-square"] .theme-active-badge,
+html[data-theme="christmas-square"] .theme-active-badge * {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] .theme-modal-handle {
+  background-color: rgba(248, 250, 252, 0.35) !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal button[aria-pressed="false"] {
+  background-color: rgba(14, 23, 45, 0.72) !important;
+  border-color: rgba(248, 250, 252, 0.16) !important;
+  box-shadow: 0 2px 8px -1px rgba(2, 6, 18, 0.45) !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal button[aria-pressed="false"]:hover {
+  background-color: rgba(20, 32, 62, 0.85) !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+  box-shadow: 0 4px 14px -2px rgba(2, 6, 18, 0.65) !important;
+}
+
+html[data-theme="christmas-square"] button[class*="bg-[rgba(255,255,255,0.04)]"],
+html[data-theme="christmas-square"] .btn-secondary {
+  background-color: rgba(15, 25, 48, 0.78) !important;
+  border-color: rgba(248, 250, 252, 0.20) !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="christmas-square"] button[class*="bg-[rgba(255,255,255,0.04)]"]:hover,
+html[data-theme="christmas-square"] .btn-secondary:hover {
+  background-color: rgba(22, 35, 66, 0.90) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal .border-t button:not([aria-pressed]):not(.color-picker-btn):not([aria-label*="warna"]):not([aria-label*="Pilih"]) {
+  background-color: #C81E45 !important;
+  border: 1px solid rgba(248, 250, 252, 0.28) !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 16px rgba(200, 30, 69, 0.42) !important;
+}
+
+html[data-theme="christmas-square"] .glass-modal .border-t button:not([aria-pressed]):not(.color-picker-btn):not([aria-label*="warna"]):not([aria-label*="Pilih"]):hover {
+  background-color: #A9173A !important;
+  box-shadow: 0 0 22px rgba(225, 29, 72, 0.55) !important;
+}
+
+html[data-theme="christmas-square"] .color-picker-btn {
+  border: 1.5px solid rgba(248, 250, 252, 0.18) !important;
+  box-shadow: 0 1px 3px rgba(2, 6, 18, 0.25) !important;
+}
+
+html[data-theme="christmas-square"] .btn-theme-primary,
+html[data-theme="christmas-square"] button.bg-theme-accent {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] .specular-button {
+  background: #C81E45 !important;
+  border-color: rgba(248, 250, 252, 0.28) !important;
+  color: #FFFFFF !important;
+  --sb-text-color: #FFFFFF !important;
+  box-shadow: 0 0 20px rgba(200, 30, 69, 0.42), 0 4px 16px -2px rgba(2, 6, 18, 0.55) !important;
+}
+
+html[data-theme="christmas-square"] .specular-button:hover {
+  background: #A9173A !important;
+  border-color: rgba(251, 113, 133, 0.65) !important;
+  box-shadow: 0 0 26px rgba(225, 29, 72, 0.55), 0 6px 20px -2px rgba(2, 6, 18, 0.65) !important;
+}
+
+html[data-theme="christmas-square"] .specular-button .specular-button__label,
+html[data-theme="christmas-square"] .specular-button span,
+html[data-theme="christmas-square"] .specular-button svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  fill: none !important;
+}
+
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] a {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] a[aria-current="page"],
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] a[aria-current="page"] span {
+  color: #FB7185 !important;
+}
+
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] a[aria-current="page"] div.rounded-xl {
+  background-color: rgba(200, 30, 69, 0.22) !important;
+  border-color: rgba(248, 250, 252, 0.22) !important;
+}
+
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] button.rounded-full,
+html[data-theme="christmas-square"] .floating-add-btn,
+html[data-theme="christmas-square"] button[aria-label*="Tambah tugas"] {
+  background: linear-gradient(135deg, #C81E45 0%, #E11D48 100%) !important;
+  border: 2px solid rgba(248, 250, 252, 0.30) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 20px rgba(200, 30, 69, 0.50), 0 4px 14px rgba(2, 6, 18, 0.65) !important;
+}
+
+html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] button.rounded-full svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] .bg-white\/\[0\.08\].text-zinc-400,
+html[data-theme="christmas-square"] .bg-white\/\[0\.08\].text-zinc-300 {
+  background-color: rgba(15, 25, 48, 0.72) !important;
+  color: #CBD5E1 !important;
+  border: 1px solid rgba(248, 250, 252, 0.16) !important;
+}
+
+html[data-theme="christmas-square"] button.bg-\[var\(--theme-accent\,\#D97706\)\] {
+  background: linear-gradient(135deg, #C81E45 0%, #E11D48 100%) !important;
+  border-color: rgba(248, 250, 252, 0.28) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 16px rgba(200, 30, 69, 0.42) !important;
+}
+
+html[data-theme="christmas-square"] button.bg-\[var\(--theme-accent\,\#D97706\)\] span {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] button.bg-\[var\(--theme-accent\,\#D97706\)\] span.bg-black\/20 {
+  background-color: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="christmas-square"] .bg-white\/\[0\.08\].border-white\/\[0\.14\] {
+  background-color: #C81E45 !important;
+  border-color: rgba(248, 250, 252, 0.28) !important;
+  box-shadow: 0 0 16px rgba(200, 30, 69, 0.42) !important;
+}
+
+html[data-theme="christmas-square"] .border-b.border-white\/\[0\.08\] {
+  border-color: rgba(248, 250, 252, 0.16) !important;
+}
+
+html[data-theme="christmas-square"] input::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="christmas-square"] h1,
+html[data-theme="christmas-square"] .glass-card h1,
+html[data-theme="christmas-square"] .glass-card h2,
+html[data-theme="christmas-square"] .glass-card h3,
+html[data-theme="christmas-square"] .glass-card .font-heading,
+html[data-theme="christmas-square"] .glass-panel h1,
+html[data-theme="christmas-square"] .glass-panel h2,
+html[data-theme="christmas-square"] .glass-panel h3,
+html[data-theme="christmas-square"] .glass-panel .font-heading {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="christmas-square"] .glass-card p {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="christmas-square"] aside {
+  border-right-color: rgba(248, 250, 252, 0.14) !important;
+}
+
+html[data-theme="christmas-square"] .auth-card-outer {
+  background-color: rgba(9, 15, 31, 0.68) !important;
+  border-color: rgba(248, 250, 252, 0.16) !important;
+  box-shadow: 0 20px 60px -15px rgba(2, 6, 18, 0.68) !important;
+}
+
+html[data-theme="christmas-square"] .auth-card-inner {
+  background-color: rgba(11, 18, 36, 0.88) !important;
+  border-color: rgba(248, 250, 252, 0.14) !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="christmas-square"] .auth-input-field {
+  background-color: rgba(8, 14, 30, 0.80) !important;
+  border-color: rgba(248, 250, 252, 0.18) !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="christmas-square"] .auth-input-field:hover {
+  background-color: rgba(12, 20, 42, 0.88) !important;
+  border-color: rgba(225, 29, 72, 0.45) !important;
+}
+
+html[data-theme="christmas-square"] .auth-input-field:focus {
+  border-color: #C81E45 !important;
+  box-shadow: 0 0 0 2px rgba(200, 30, 69, 0.35) !important;
+}
+
+html[data-theme="christmas-square"] .auth-input-field::placeholder {
+  color: #94A3B8 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="christmas-square"] .auth-submit-btn {
+  background: linear-gradient(135deg, #C81E45 0%, #E11D48 100%) !important;
+  border-color: rgba(248, 250, 252, 0.28) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 20px rgba(200, 30, 69, 0.45) !important;
+}
+
+html[data-theme="christmas-square"] .auth-submit-btn:hover {
+  background: linear-gradient(135deg, #A9173A 0%, #C81E45 100%) !important;
+}
+
+html[data-theme="christmas-square"] .auth-divider-line {
+  border-color: rgba(248, 250, 252, 0.16) !important;
+}
+
 .glass-dropdown {
   background: var(--theme-nav-bg, rgba(24, 18, 14, 0.94));
   backdrop-filter: blur(20px) saturate(130%);
@@ -1529,9 +1839,33 @@ html[data-theme="abyssal-teal"] .glass-modal {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Mobile Navigation Bar Zero-Jank Optimization:
-     Nonaktifkan backdrop-filter pada BottomNav di mobile (< 768px) agar tab switching
-     dan scrolling di HP kentang (Infinix Smart 6 / PowerVR GPU) berjalan 60 FPS tanpa lag. */
+  /* Christmas Square Mobile Glass Optimization (< 768px): Zero-GPU-Jank Solid Navy Cards */
+  html[data-theme="christmas-square"] .glass-card,
+  html[data-theme="christmas-square"] article.glass-card {
+    background: rgba(11, 18, 36, 0.92) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(248, 250, 252, 0.16) !important;
+    box-shadow: 0 8px 24px -2px rgba(2, 6, 18, 0.65), inset 0 1px 0 0 rgba(248, 250, 252, 0.10) !important;
+  }
+
+  html[data-theme="christmas-square"] .glass-panel {
+    background: rgba(11, 18, 36, 0.92) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(248, 250, 252, 0.16) !important;
+  }
+
+  html[data-theme="christmas-square"] .glass-modal {
+    background: rgba(9, 15, 31, 0.98) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgba(225, 29, 72, 0.30) !important;
+  }
+
+  /* Mobile Navigation Bar & Top Header Zero-Jank Optimization:
+     Nonaktifkan backdrop-filter pada BottomNav & Header atas di mobile (< 768px) agar tab switching
+     dan scrolling di HP kentang (Infinix Smart 6 / PowerVR GE8322 GPU) berjalan mulus tanpa lag. */
   nav[aria-label="Navigasi bawah mobile"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -1541,6 +1875,9 @@ html[data-theme="abyssal-teal"] .glass-modal {
   }
 
   header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--theme-nav-bg, rgba(16, 12, 10, 0.96)) !important;
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
   }

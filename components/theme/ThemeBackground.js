@@ -6,6 +6,7 @@ import CosmicGalaxyBackground from './backgrounds/CosmicGalaxyBackground';
 import AbyssalTealBackground from './backgrounds/AbyssalTealBackground';
 import CelestialSkyBackground from './backgrounds/CelestialSkyBackground';
 import WinterFrostBackground from './backgrounds/WinterFrostBackground';
+import ChristmasSquareBackground from './backgrounds/ChristmasSquareBackground';
 import { AnimatePresence, motion } from 'framer-motion';
 
 export default function ThemeBackground() {
@@ -15,7 +16,8 @@ export default function ThemeBackground() {
     activeThemeId !== 'celestial-sky' &&
     activeThemeId !== 'winter-frost' &&
     activeThemeId !== 'abyssal-teal' &&
-    activeThemeId !== 'cosmic-galaxy';
+    activeThemeId !== 'cosmic-galaxy' &&
+    activeThemeId !== 'christmas-square';
 
   return (
     <div
@@ -39,6 +41,7 @@ export default function ThemeBackground() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
           >
+            {activeThemeId === 'christmas-square' && <ChristmasSquareBackground />}
             {activeThemeId === 'winter-frost' && <WinterFrostBackground />}
             {activeThemeId === 'celestial-sky' && <CelestialSkyBackground />}
             {activeThemeId === 'cosmic-galaxy' && <CosmicGalaxyBackground />}
@@ -48,7 +51,7 @@ export default function ThemeBackground() {
         </AnimatePresence>
       )}
 
-      {/* Adaptive scrim mask: Dinonaktifkan pada celestial-sky, winter-frost, abyssal-teal & cosmic-galaxy agar visual alami & kontras teks terjaga */}
+      {/* Adaptive scrim mask: Dinonaktifkan pada celestial-sky, winter-frost, abyssal-teal, cosmic-galaxy & christmas-square */}
       <div
         className={`absolute inset-0 pointer-events-none transition-all duration-500 ${
           usesAdaptiveScrim
