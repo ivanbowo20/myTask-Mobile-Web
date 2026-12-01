@@ -10,11 +10,262 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatTanggal, hitungSisaWaktu, hitungStatusDeadline, cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { triggerConfettiBurst, triggerStarBurst } from "@/lib/dopamine-fx";
 import { useDesktopMotion } from "@/lib/use-desktop-motion";
 import { DesktopCardHover } from "@/components/ui/DesktopCardMotion";
 import { useTasks } from "@/lib/task-context";
+import { getActiveSubtasks } from "@/lib/sync/subtasks";
+
+const SUBTASK_PREVIEW_LIMIT = 8;
+
+function SubtaskTreeList({
+  subtasks,
+  totalSubtasks,
+  completedSubtasks,
+  taskId,
+  onToggleSubtask,
+  isMobile = false,
+}) {
+  const [showAllParents, setShowAllParents] = useState(false);
+  const [expandedParentIds, setExpandedParentIds] = useState(() => new Set());
+  const [expandedChildAllIds, setExpandedChildAllIds] = useState(() => new Set());
+
+  const visibleParents =
+    showAllParents || subtasks.length <= SUBTASK_PREVIEW_LIMIT
+      ? subtasks
+      : subtasks.slice(0, SUBTASK_PREVIEW_LIMIT);
+  const hiddenParentCount = subtasks.length - visibleParents.length;
+
+  function toggleParentExpand(parentId) {
+    setExpandedParentIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(parentId)) {
+        next.delete(parentId);
+      } else {
+        next.add(parentId);
+      }
+      return next;
+    });
+  }
+
+  function toggleChildAll(parentId) {
+    setExpandedChildAllIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(parentId)) {
+        next.delete(parentId);
+      } else {
+        next.add(parentId);
+      }
+      return next;
+    });
+  }
+
+  return (
+    <div className={cn("space-y-1.5", isMobile ? "pt-0.5" : "pt-1")}>
+      {visibleParents.map((st, sIdx) => {
+        const activeChildren = getActiveSubtasks(st.subtasks);
+        const hasChildren = activeChildren.length > 0;
+        const completedChildren = hasChildren
+          ? activeChildren.filter((c) => c.selesai).length
+          : 0;
+        const isParentExpanded = expandedParentIds.has(st.id);
+        const showAllChildren = expandedChildAllIds.has(st.id);
+        const visibleChildren =
+          showAllChildren || activeChildren.length <= SUBTASK_PREVIEW_LIMIT
+            ? activeChildren
+            : activeChildren.slice(0, SUBTASK_PREVIEW_LIMIT);
+        const hiddenChildrenCount = activeChildren.length - visibleChildren.length;
+
+        return (
+          <div key={st.id || sIdx} className="space-y-1">
+            {/* Lv.1 Row */}
+            <div
+              className={cn(
+                "flex items-center gap-2 border transition-colors",
+                isMobile
+                  ? "min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--glass-bg)] border-[var(--glass-border)]"
+                  : "px-2.5 py-1.5 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] border-white/[0.04]"
+              )}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!st.selesai && completedSubtasks + 1 === totalSubtasks) {
+                    triggerConfettiBurst(e.currentTarget);
+                  }
+                  onToggleSubtask?.(taskId, st.id);
+                }}
+                aria-label={st.selesai ? "Tandai sub-tugas belum selesai" : "Tandai sub-tugas selesai"}
+                className={cn(
+                  "inline-flex items-center justify-center shrink-0 cursor-pointer focus:outline-none active:scale-[0.86] transition-transform",
+                  isMobile ? "min-h-[36px] min-w-[36px] -ml-1" : "w-6 h-6 -ml-1"
+                )}
+              >
+                <span
+                  className={cn(
+                    "rounded-full border flex items-center justify-center transition-colors",
+                    isMobile ? "w-5 h-5 border-2" : "w-4 h-4",
+                    st.selesai
+                      ? "bg-[#8FB88F] border-[#8FB88F] text-[#0A0A0A]"
+                      : "border-[var(--glass-border)] bg-transparent"
+                  )}
+                >
+                  {st.selesai && (
+                    <Check
+                      className={cn(
+                        "stroke-[3]",
+                        isMobile ? "w-3.5 h-3.5" : "w-2.5 h-2.5"
+                      )}
+                    />
+                  )}
+                </span>
+              </button>
+
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleParentExpand(st.id);
+                  }}
+                  aria-expanded={isParentExpanded}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer focus:outline-none py-0.5"
+                >
+                  <span
+                    className={cn(
+                      "text-xs leading-snug break-words flex-1 select-none transition-colors",
+                      st.selesai
+                        ? "line-through text-[var(--text-muted)]"
+                        : isMobile
+                        ? "text-[var(--text-primary)] font-medium"
+                        : "text-[var(--text-primary)]"
+                    )}
+                  >
+                    {st.judul}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-medium text-[var(--text-secondary)] shrink-0 tabular-nums">
+                    <span>{completedChildren}/{activeChildren.length}</span>
+                    <ChevronDown
+                      className={cn(
+                        "w-3 h-3 transition-transform duration-150",
+                        isParentExpanded && "rotate-180"
+                      )}
+                    />
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!st.selesai && completedSubtasks + 1 === totalSubtasks) {
+                      triggerConfettiBurst(e.currentTarget);
+                    }
+                    onToggleSubtask?.(taskId, st.id);
+                  }}
+                  className="flex-1 min-w-0 text-left cursor-pointer focus:outline-none py-0.5"
+                >
+                  <span
+                    className={cn(
+                      "text-xs leading-snug break-words block select-none transition-colors",
+                      st.selesai
+                        ? "line-through text-[var(--text-muted)]"
+                        : isMobile
+                        ? "text-[var(--text-primary)] font-medium"
+                        : "text-[var(--text-primary)]"
+                    )}
+                  >
+                    {st.judul}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Lv.2 Lazy-Mounted Children Panel (Only mounts when expanded) */}
+            {hasChildren && isParentExpanded && (
+              <div className="border-l-2 border-[var(--theme-accent,#D97706)]/35 pl-2.5 ml-3 space-y-1 py-0.5">
+                {visibleChildren.map((ch, cIdx) => (
+                  <button
+                    key={ch.id || cIdx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSubtask?.(taskId, st.id, ch.id);
+                    }}
+                    className={cn(
+                      "w-full flex items-center gap-2 rounded-lg text-left transition-colors cursor-pointer active:scale-[0.98]",
+                      isMobile
+                        ? "min-h-[42px] px-2.5 py-1.5 bg-[var(--glass-bg)]/70 border border-[var(--glass-border)]"
+                        : "px-2 py-1 bg-white/[0.015] hover:bg-white/[0.04]"
+                    )}
+                  >
+                    <span
+                      className="w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 transition-colors"
+                      style={{
+                        borderColor: ch.selesai ? "#8FB88F" : "var(--glass-border)",
+                        backgroundColor: ch.selesai ? "#8FB88F" : "transparent",
+                      }}
+                    >
+                      {ch.selesai && <Check className="w-2.5 h-2.5 text-[#0A0A0A] stroke-[3]" />}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[11px] leading-snug break-words flex-1 select-none",
+                        ch.selesai
+                          ? "line-through text-[var(--text-muted)]"
+                          : "text-[var(--text-secondary)]"
+                      )}
+                    >
+                      {ch.judul}
+                    </span>
+                  </button>
+                ))}
+
+                {activeChildren.length > SUBTASK_PREVIEW_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleChildAll(st.id);
+                    }}
+                    className={cn(
+                      "w-full text-[11px] font-medium text-[var(--theme-accent,#D97706)] hover:underline text-left px-2 cursor-pointer",
+                      isMobile ? "min-h-[38px]" : "py-1"
+                    )}
+                  >
+                    {showAllChildren
+                      ? "Ringkas langkah kecil"
+                      : `Lihat ${hiddenChildrenCount} langkah kecil lainnya (${activeChildren.length} total)`}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {subtasks.length > SUBTASK_PREVIEW_LIMIT && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowAllParents((prev) => !prev);
+          }}
+          className={cn(
+            "w-full rounded-lg border border-dashed border-[var(--glass-border)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] transition-colors cursor-pointer",
+            isMobile ? "min-h-[44px] px-3" : "py-1.5 px-2.5"
+          )}
+        >
+          {showAllParents
+            ? "Ringkas daftar sub-tugas"
+            : `Tampilkan ${hiddenParentCount} sub-tugas lainnya (${subtasks.length} total)`}
+        </button>
+      )}
+    </div>
+  );
+}
 
 const TaskCard = memo(function TaskCard({
   task,
@@ -32,7 +283,7 @@ const TaskCard = memo(function TaskCard({
   const tasksCtx = useTasks();
   const handleToggleSubtask = onToggleSubtask || tasksCtx?.toggleSubtask;
 
-  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  const subtasks = getActiveSubtasks(task.subtasks);
   const totalSubtasks = subtasks.length;
   const completedSubtasks = subtasks.filter((st) => st.selesai).length;
   const hasSubtasks = totalSubtasks > 0;
@@ -279,44 +530,15 @@ const TaskCard = memo(function TaskCard({
                     />
                   </div>
 
-                  {/* List of subtasks with tap targets >= 44px */}
-                  <div className="space-y-1 pt-0.5">
-                    {subtasks.map((st, sIdx) => (
-                      <button
-                        key={st.id || sIdx}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!st.selesai && completedSubtasks + 1 === totalSubtasks) {
-                            triggerConfettiBurst(e.currentTarget);
-                          }
-                          handleToggleSubtask?.(task.id, st.id);
-                        }}
-                        className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] hover:border-[var(--text-primary)] transition-colors text-left cursor-pointer active:scale-[0.98]"
-                      >
-                        <span
-                          className={cn(
-                            "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
-                            st.selesai
-                              ? "bg-[#8FB88F] border-[#8FB88F] text-[#0A0A0A]"
-                              : "border-[var(--glass-border)] bg-transparent"
-                          )}
-                        >
-                          {st.selesai && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs leading-snug break-words flex-1 transition-colors",
-                            st.selesai
-                              ? "line-through text-[var(--text-muted)]"
-                              : "text-[var(--text-primary)] font-medium"
-                          )}
-                        >
-                          {st.judul}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  {/* List of 2-level subtasks (Progressive 8-item window + lazy Lv.2) */}
+                  <SubtaskTreeList
+                    subtasks={subtasks}
+                    totalSubtasks={totalSubtasks}
+                    completedSubtasks={completedSubtasks}
+                    taskId={task.id}
+                    onToggleSubtask={handleToggleSubtask}
+                    isMobile={true}
+                  />
                 </div>
               )}
 
@@ -479,54 +701,17 @@ const TaskCard = memo(function TaskCard({
               </div>
             </div>
 
-            {/* Expandable Subtask Checklist */}
-            <AnimatePresence>
-              {isSubtasksExpanded && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="overflow-hidden pt-1 space-y-1"
-                >
-                  {subtasks.map((st, sIdx) => (
-                    <div
-                      key={st.id || sIdx}
-                      className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.04] transition-colors"
-                    >
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.8 }}
-                        onClick={(e) => {
-                          if (!st.selesai && completedSubtasks + 1 === totalSubtasks) {
-                            triggerConfettiBurst(e.currentTarget);
-                          }
-                          handleToggleSubtask?.(task.id, st.id);
-                        }}
-                        aria-label={st.selesai ? "Tandai sub-tugas belum selesai" : "Tandai sub-tugas selesai"}
-                        className="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 cursor-pointer focus:outline-none transition-colors"
-                        style={{
-                          borderColor: st.selesai ? "#8FB88F" : "var(--glass-border)",
-                          backgroundColor: st.selesai ? "#8FB88F" : "transparent",
-                        }}
-                      >
-                        {st.selesai && <Check className="w-2.5 h-2.5 text-[#0A0A0A] stroke-[3]" />}
-                      </motion.button>
-                      <span
-                        className={cn(
-                          "text-xs leading-snug break-words flex-1 select-none transition-colors",
-                          st.selesai
-                            ? "line-through text-[var(--text-muted)]"
-                            : "text-[var(--text-primary)]"
-                        )}
-                      >
-                        {st.judul}
-                      </span>
-                    </div>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Expandable Subtask Checklist (Zero heavy layout animation on long lists) */}
+            {isSubtasksExpanded && (
+              <SubtaskTreeList
+                subtasks={subtasks}
+                totalSubtasks={totalSubtasks}
+                completedSubtasks={completedSubtasks}
+                taskId={task.id}
+                onToggleSubtask={handleToggleSubtask}
+                isMobile={false}
+              />
+            )}
           </div>
         )}
 

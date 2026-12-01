@@ -3,6 +3,30 @@ import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import * as taskService from "@/lib/modules/tasks/task.service";
 
+export const TASKS_MAX_BODY_BYTES = 131_072; // 128 KB max payload per task mutation
+
+async function parseBoundedTaskJson(request) {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && Number(contentLength) > TASKS_MAX_BODY_BYTES) {
+    return { error: "Ukuran payload tugas melebihi batas maksimal 128 KB.", status: 413 };
+  }
+
+  const rawBody = await request.text();
+  if (Buffer.byteLength(rawBody, "utf8") > TASKS_MAX_BODY_BYTES) {
+    return { error: "Ukuran payload tugas melebihi batas maksimal 128 KB.", status: 413 };
+  }
+
+  if (!rawBody || rawBody.trim().length === 0) {
+    return { body: {} };
+  }
+
+  try {
+    return { body: JSON.parse(rawBody) };
+  } catch {
+    return { error: "Format payload JSON tidak valid.", status: 400 };
+  }
+}
+
 export async function GET(request) {
   try {
     const session = await auth.api.getSession({
@@ -48,11 +72,18 @@ export async function POST(request) {
       );
     }
 
-    const body = await request.json();
+    const parsedBody = await parseBoundedTaskJson(request);
+    if (parsedBody.error) {
+      return NextResponse.json(
+        { error: parsedBody.error },
+        { status: parsedBody.status || 400 }
+      );
+    }
+
     const result = await taskService.createTask(
       session.user.id,
       session.user.email,
-      body
+      parsedBody.body
     );
 
     if (result.error) {
@@ -91,8 +122,15 @@ export async function PUT(request) {
       );
     }
 
-    const body = await request.json();
-    const result = await taskService.updateTask(session.user.id, body);
+    const parsedBody = await parseBoundedTaskJson(request);
+    if (parsedBody.error) {
+      return NextResponse.json(
+        { error: parsedBody.error },
+        { status: parsedBody.status || 400 }
+      );
+    }
+
+    const result = await taskService.updateTask(session.user.id, parsedBody.body);
 
     if (result.error) {
       return NextResponse.json(

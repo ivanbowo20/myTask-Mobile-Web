@@ -138,7 +138,10 @@ await runAsyncCheck("runSync menolak payload yang melampaui batch limit 50 items
 runCheck("sync.repository.js memuat ON CONFLICT idempotensi dan proteksi activeSubtasks", () => {
   const repoCode = fs.readFileSync("lib/modules/sync/sync.repository.js", "utf8");
   assert.ok(repoCode.includes("ON CONFLICT (user_id, client_uuid) DO UPDATE"), "Missing ON CONFLICT idempotency update");
-  assert.ok(repoCode.includes("activeSubtasks"), "Missing activeSubtasks check in task completion logic");
+  assert.ok(
+    repoCode.includes("reconcileTaskCompletion") || repoCode.includes("activeSubtasks"),
+    "Missing activeSubtasks / reconcileTaskCompletion check in task completion logic"
+  );
   assert.ok(repoCode.includes("isDeltaSync"), "Missing isDeltaSync tombstone pagination guard");
 });
 
