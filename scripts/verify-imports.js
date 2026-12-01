@@ -8,7 +8,7 @@ function getFiles(dir, exts) {
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
     if (stat.isDirectory()) {
-      if (file !== 'node_modules' && file !== '.next') {
+      if (file !== 'node_modules' && file !== '.next' && file !== '.next-dev') {
         res = res.concat(getFiles(fullPath, exts));
       }
     } else if (exts.some(ext => file.endsWith(ext))) {

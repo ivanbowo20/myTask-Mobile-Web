@@ -12,7 +12,7 @@ function isChunkLoadFailure(errorLike, filename = '') {
 
   if (
     name === 'ChunkLoadError' ||
-    /Loading chunk [\w-]+ failed/i.test(message) ||
+    /Loading chunk [^\s]+ failed/i.test(message) ||
     /ChunkLoadError/i.test(message) ||
     /Failed to fetch dynamically imported module/i.test(message) ||
     /Importing a module script failed/i.test(message)
@@ -46,7 +46,9 @@ function triggerSafeOneTimeReload() {
     window.__mytaskChunkReloadTriggered = true;
   }
 
-  window.location.reload();
+  setTimeout(() => {
+    window.location.reload();
+  }, 800);
 }
 
 /**
@@ -56,6 +58,17 @@ function triggerSafeOneTimeReload() {
 export default function ChunkErrorRecovery() {
   useEffect(() => {
     const handleWindowError = (event) => {
+      const target = event?.target;
+      if (
+        target &&
+        target.tagName === 'SCRIPT' &&
+        typeof target.src === 'string' &&
+        target.src.includes('/_next/static/')
+      ) {
+        triggerSafeOneTimeReload();
+        return;
+      }
+
       const err = event?.error || event?.message;
       const filename = event?.filename || '';
       if (isChunkLoadFailure(err, filename)) {
@@ -70,11 +83,11 @@ export default function ChunkErrorRecovery() {
       }
     };
 
-    window.addEventListener('error', handleWindowError);
+    window.addEventListener('error', handleWindowError, true);
     window.addEventListener('unhandledrejection', handleUnhandledRejection);
 
     return () => {
-      window.removeEventListener('error', handleWindowError);
+      window.removeEventListener('error', handleWindowError, true);
       window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
   }, []);

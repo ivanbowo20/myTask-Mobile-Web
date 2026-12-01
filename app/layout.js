@@ -103,6 +103,49 @@ export default async function RootLayout({ children }) {
             __html: themeInitScript,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var KEY = 'mytask_chunk_reload_at';
+                var COOLDOWN = 15000;
+                function recover() {
+                  try {
+                    var now = Date.now();
+                    var last = Number(sessionStorage.getItem(KEY) || '0');
+                    if (now - last < COOLDOWN) return;
+                    sessionStorage.setItem(KEY, String(now));
+                  } catch (e) {
+                    if (window.__mytaskChunkReloadTriggered) return;
+                    window.__mytaskChunkReloadTriggered = true;
+                  }
+                  setTimeout(function() { window.location.reload(); }, 900);
+                }
+                function checkErr(msg, file) {
+                  var m = String(msg || '');
+                  var f = String(file || '');
+                  if (/ChunkLoadError|Loading chunk [^\\s]+ failed|Failed to fetch dynamically imported module|Importing a module script failed/i.test(m)) return true;
+                  if (/Unexpected token ['"]?<['"]?/i.test(m) && (!f || f.indexOf('/_next/static/') !== -1)) return true;
+                  return false;
+                }
+                window.addEventListener('error', function(e) {
+                  var t = e && e.target;
+                  if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf('/_next/static/') !== -1) {
+                    recover();
+                    return;
+                  }
+                  var err = (e && (e.error && e.error.message || e.message)) || '';
+                  if (checkErr(err, e && e.filename)) recover();
+                }, true);
+                window.addEventListener('unhandledrejection', function(e) {
+                  var r = e && e.reason;
+                  var msg = (r && (r.message || r.name)) || r || '';
+                  if (checkErr(msg, '')) recover();
+                });
+              })();
+            `,
+          }}
+        />
       </head>
       <body className="min-h-[100dvh] text-[var(--text-primary)] font-sans antialiased relative bg-[var(--theme-base-bg)]">
         <ChunkErrorRecovery />

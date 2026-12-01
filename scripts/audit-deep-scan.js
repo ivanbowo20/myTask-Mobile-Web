@@ -23,7 +23,7 @@ function getAllFiles(dir, exts = ['.js', '.jsx']) {
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
     if (stat && stat.isDirectory()) {
-      if (file !== 'node_modules' && file !== '.next' && file !== 'graphify-out') {
+      if (file !== 'node_modules' && file !== '.next' && file !== '.next-dev' && file !== 'graphify-out') {
         results = results.concat(getAllFiles(fullPath, exts));
       }
     } else {

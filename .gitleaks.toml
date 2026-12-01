@@ -8,6 +8,9 @@ description = "Allowlist for lock files, build artifacts, and mock configuration
 paths = [
     '''node_modules''',
     '''package-lock\.json''',
+    '''bun\.lock''',
+    '''\.next-dev''',
     '''\.next''',
+    '''\.aistudio''',
     '''\.git'''
 ]

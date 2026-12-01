@@ -7,7 +7,7 @@ import { AlertTriangle, RotateCcw, ArrowLeft } from "lucide-react";
 export default function ErrorBoundary({ error, reset }) {
   const isChunkError =
     error?.name === "ChunkLoadError" ||
-    /Loading chunk [\w-]+ failed|ChunkLoadError|Unexpected token ['"]?<['"]?/i.test(
+    /Loading chunk [^\s]+ failed|ChunkLoadError|Unexpected token ['"]?<['"]?/i.test(
       String(error?.message || "")
     );
 
