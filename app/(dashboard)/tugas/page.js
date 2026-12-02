@@ -20,6 +20,7 @@ import { useDesktopMotion } from "@/lib/use-desktop-motion";
 import CustomSelect from "@/components/ui/CustomSelect";
 import { useTasks } from "@/lib/task-context";
 import { getKategoriById, cn } from "@/lib/utils";
+import { getActiveSubtasks } from "@/lib/sync/subtasks";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import DashboardSkeleton from "@/components/ui/DashboardSkeleton";
 
@@ -65,9 +66,13 @@ function AllTasksContent() {
         const query = search.toLowerCase();
         const matchTitle = task.judul.toLowerCase().includes(query);
         const matchDesc = task.deskripsi?.toLowerCase().includes(query);
-        const matchSubtask =
-          Array.isArray(task.subtasks) &&
-          task.subtasks.some((st) => st.judul?.toLowerCase().includes(query));
+        const matchSubtask = getActiveSubtasks(task.subtasks).some(
+          (st) =>
+            st.judul?.toLowerCase().includes(query) ||
+            getActiveSubtasks(st.subtasks).some((ch) =>
+              ch.judul?.toLowerCase().includes(query)
+            )
+        );
         if (!matchTitle && !matchDesc && !matchSubtask) return false;
       }
 

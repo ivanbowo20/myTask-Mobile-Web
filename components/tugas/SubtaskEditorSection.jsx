@@ -305,7 +305,9 @@ export default function SubtaskEditorSection({
             const completedChildren = activeChildren.filter((c) => c.selesai).length;
             const isExpanded = expandedParentIds.has(st.id);
             const isBranchFull = activeChildren.length >= MAX_CHILD_SUBTASKS_COUNT || isTotalLimitReached;
-            const childDraft = childDrafts[st.id] || "";
+            const childDraft = Object.prototype.hasOwnProperty.call(childDrafts, st.id)
+              ? childDrafts[st.id]
+              : "";
 
             return (
               <div key={st.id || idx} className="space-y-1.5">

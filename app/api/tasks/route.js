@@ -4,8 +4,29 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import * as taskService from "@/lib/modules/tasks/task.service";
 
 export const TASKS_MAX_BODY_BYTES = 131_072; // 128 KB max payload per task mutation
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function sanitizeParsedObject(val, depth = 0) {
+  if (depth > 8 || val === null || typeof val !== "object") {
+    return val;
+  }
+  if (Array.isArray(val)) {
+    return val.map((item) => sanitizeParsedObject(item, depth + 1));
+  }
+  const cleanObj = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (FORBIDDEN_PROTO_KEYS.has(k)) continue;
+    cleanObj[k] = sanitizeParsedObject(v, depth + 1);
+  }
+  return cleanObj;
+}
 
 async function parseBoundedTaskJson(request) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return { error: "Content-Type harus application/json.", status: 415 };
+  }
+
   const contentLength = request.headers.get("content-length");
   if (contentLength && Number(contentLength) > TASKS_MAX_BODY_BYTES) {
     return { error: "Ukuran payload tugas melebihi batas maksimal 128 KB.", status: 413 };
@@ -17,14 +38,21 @@ async function parseBoundedTaskJson(request) {
   }
 
   if (!rawBody || rawBody.trim().length === 0) {
-    return { body: {} };
+    return { error: "Payload JSON tidak boleh kosong.", status: 400 };
   }
 
+  let parsed;
   try {
-    return { body: JSON.parse(rawBody) };
+    parsed = JSON.parse(rawBody);
   } catch {
     return { error: "Format payload JSON tidak valid.", status: 400 };
   }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { error: "Payload tugas harus berupa objek JSON.", status: 400 };
+  }
+
+  return { body: sanitizeParsedObject(parsed) };
 }
 
 export async function GET(request) {
