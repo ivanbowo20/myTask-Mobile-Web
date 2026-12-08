@@ -107,8 +107,10 @@ export default async function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                if (window.__mytaskChunkRecoveryBound) return;
+                window.__mytaskChunkRecoveryBound = true;
                 var KEY = 'mytask_chunk_reload_at';
-                var COOLDOWN = 15000;
+                var COOLDOWN = 30000;
                 function recover() {
                   try {
                     var now = Date.now();
@@ -119,7 +121,20 @@ export default async function RootLayout({ children }) {
                     if (window.__mytaskChunkReloadTriggered) return;
                     window.__mytaskChunkReloadTriggered = true;
                   }
-                  setTimeout(function() { window.location.reload(); }, 900);
+                  setTimeout(function() {
+                    Promise.all([
+                      'caches' in window ? caches.keys().then(function(keys) { return Promise.all(keys.map(function(k) { return caches.delete(k); })); }) : Promise.resolve(),
+                      'serviceWorker' in navigator ? navigator.serviceWorker.getRegistrations().then(function(regs) { return Promise.all(regs.map(function(r) { return r.unregister(); })); }) : Promise.resolve()
+                    ]).catch(function() {}).finally(function() {
+                      try {
+                        var nextUrl = new URL(window.location.href);
+                        nextUrl.searchParams.set('_v', String(Date.now()));
+                        window.location.replace(nextUrl.toString());
+                      } catch (err) {
+                        window.location.reload();
+                      }
+                    });
+                  }, 600);
                 }
                 function checkErr(msg, file) {
                   var m = String(msg || '');
@@ -169,11 +184,12 @@ export default async function RootLayout({ children }) {
             __html: IS_PROD
               ? `
                 if ('serviceWorker' in navigator) {
+                  var hadSwController = Boolean(navigator.serviceWorker.controller);
                   if (!window.__mytaskSwControllerBound) {
                     window.__mytaskSwControllerBound = true;
                     var refreshing = false;
                     navigator.serviceWorker.addEventListener('controllerchange', function() {
-                      if (!refreshing && navigator.onLine) {
+                      if (hadSwController && !refreshing && navigator.onLine && document.visibilityState === 'visible') {
                         refreshing = true;
                         window.location.reload();
                       }

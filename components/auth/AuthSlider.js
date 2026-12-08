@@ -21,6 +21,7 @@ import Button from "@/components/ui/Button";
 import { toast } from "@/lib/use-toast";
 import { authClient } from "@/lib/auth-client";
 import { cn, evaluasiAturanPassword } from "@/lib/utils";
+import WebViewBanner from "@/components/auth/WebViewBanner";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -163,7 +164,8 @@ export default function AuthSlider({ initialMode = "login" }) {
       if (typeof window !== "undefined") {
         const targetPath = targetMode === "register" ? "/register" : "/login";
         if (window.location.pathname !== targetPath) {
-          window.history.replaceState(null, "", targetPath);
+          const currentSearch = window.location.search || "";
+          window.history.replaceState(null, "", `${targetPath}${currentSearch}`);
         }
       }
 
@@ -612,7 +614,11 @@ export default function AuthSlider({ initialMode = "login" }) {
       }
 
       toast.success("Berhasil masuk! Selamat datang kembali.");
-      router.push(targetUrl);
+      if (typeof window !== "undefined" && targetUrl !== "/dashboard") {
+        window.location.assign(targetUrl);
+      } else {
+        router.push(targetUrl);
+      }
     } catch (err) {
       setLoginError(err?.message || "Terjadi kendala koneksi saat masuk.");
       setLoginLoading(false);
@@ -689,7 +695,11 @@ export default function AuthSlider({ initialMode = "login" }) {
       }
 
       toast.success("Akun berhasil dibuat! Selamat datang di MyTask.");
-      router.push(targetUrl);
+      if (typeof window !== "undefined" && targetUrl !== "/dashboard") {
+        window.location.assign(targetUrl);
+      } else {
+        router.push(targetUrl);
+      }
     } catch (err) {
       setRegisterError(err?.message || "Terjadi kesalahan saat mendaftar.");
       setRegisterLoading(false);
@@ -699,6 +709,9 @@ export default function AuthSlider({ initialMode = "login" }) {
   return (
     <div className="w-full max-w-md sm:max-w-4xl mx-auto p-1.5 sm:p-2 rounded-[2rem] bg-white/[0.03] border border-white/[0.08] shadow-2xl backdrop-blur-xl auth-card-outer">
       <div className="relative rounded-[calc(2rem-0.5rem)] bg-[var(--glass-bg,rgba(22,17,14,0.65))] border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden auth-card-inner">
+        <div className="px-4 sm:px-8 pt-4 sm:pt-6 empty:hidden">
+          <WebViewBanner />
+        </div>
         {/* Mobile Segmented Switcher Capsule (< 640px) */}
         <div className="sm:hidden p-4 pb-0">
           <div className="relative p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-md flex items-center">

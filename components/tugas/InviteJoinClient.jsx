@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { UsersThree, CheckCircle, WarningCircle, Clock, ArrowRight } from "@phosphor-icons/react";
 import Button from "@/components/ui/Button";
+import WebViewBanner from "@/components/auth/WebViewBanner";
 import { broadcastInboxPing } from "@/lib/realtime/collab-channel";
 
 export default function InviteJoinClient({ token, currentUser }) {
@@ -105,6 +106,8 @@ export default function InviteJoinClient({ token, currentUser }) {
             Terhubung
           </span>
         </div>
+
+        <WebViewBanner />
 
         {/* State Rendering */}
         {viewState === "loading" && (

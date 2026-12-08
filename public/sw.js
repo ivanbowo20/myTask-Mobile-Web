@@ -1,7 +1,7 @@
 // Service Worker untuk PWA, Offline App Shell & Web Push Notification TaskFlow v2
-// Versi: v2.7-network-first-nav (Safe Network-First Chunks, Zero Route Hijack, Clean Install)
+// Versi: v2.8-clean-chunk-recovery (Anti-Stale Auth/Invite HTML, Chunk 404 Shell Purge)
 
-const CACHE_VERSION = "v2.7-network-first-nav";
+const CACHE_VERSION = "v2.8-clean-chunk-recovery";
 const SHELL_CACHE = `taskflow-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `taskflow-static-${CACHE_VERSION}`;
 const FALLBACK_CSS_KEY = "/taskflow-fallback.css";
@@ -26,8 +26,18 @@ const OPTIONAL_APP_ROUTES = [
   "/kategori",
   "/notebook",
   "/pengaturan",
-  "/login",
 ];
+
+function isAuthOrInvitePath(pathname) {
+  return (
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/register" ||
+    pathname.startsWith("/register/") ||
+    pathname === "/invite" ||
+    pathname.startsWith("/invite/")
+  );
+}
 
 // Helper untuk memberitahu tab aktif agar menjalankan sinkronisasi
 async function notifyClientsSyncRequest() {
@@ -184,6 +194,9 @@ self.addEventListener("fetch", function (event) {
   // A. Khusus Next.js RSC (React Server Component) Navigation Request (_rsc query atau header RSC: 1)
   const isRscRequest = url.searchParams.has("_rsc") || request.headers.get("RSC") === "1";
   if (isRscRequest) {
+    if (isAuthOrInvitePath(url.pathname)) {
+      return;
+    }
     event.respondWith(
       (async function () {
         try {
@@ -224,7 +237,12 @@ self.addEventListener("fetch", function (event) {
       (async function () {
         try {
           const networkResponse = await fetch(request);
-          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
+          if (
+            !isAuthOrInvitePath(url.pathname) &&
+            networkResponse &&
+            networkResponse.status === 200 &&
+            !networkResponse.redirected
+          ) {
             const clone = networkResponse.clone();
             const shellCache = await caches.open(SHELL_CACHE);
             await shellCache.put(request, clone);
@@ -251,20 +269,23 @@ self.addEventListener("fetch", function (event) {
             return res;
           }
 
-          // 1. Cocokkan rute spesifik yang diminta (tanpa membajak ke /dashboard saat rute lain dicari)
-          const cached =
-            (await shellCache.match(url.pathname)) ||
-            (await caches.match(request)) ||
-            (await caches.match(request, { ignoreSearch: true }));
-          if (cached) {
-            return await sanitizeResponse(cached);
-          }
+          // Jangan pernah sajikan HTML basi dari cache untuk /login, /register, /invite/*
+          if (!isAuthOrInvitePath(url.pathname)) {
+            // 1. Cocokkan rute spesifik yang diminta (tanpa membajak ke /dashboard saat rute lain dicari)
+            const cached =
+              (await shellCache.match(url.pathname)) ||
+              (await caches.match(request)) ||
+              (await caches.match(request, { ignoreSearch: true }));
+            if (cached) {
+              return await sanitizeResponse(cached);
+            }
 
-          // 2. Fallback offline khusus root ("/") ke /dashboard jika tersedia di cache
-          if (url.pathname === "/") {
-            const dashboardShell = await shellCache.match("/dashboard");
-            if (dashboardShell) {
-              return await sanitizeResponse(dashboardShell);
+            // 2. Fallback offline khusus root ("/") ke /dashboard jika tersedia di cache
+            if (url.pathname === "/") {
+              const dashboardShell = await shellCache.match("/dashboard");
+              if (dashboardShell) {
+                return await sanitizeResponse(dashboardShell);
+              }
             }
           }
 
@@ -328,15 +349,19 @@ self.addEventListener("fetch", function (event) {
       (async function () {
         try {
           const networkResponse = await fetch(request);
+          const contentType = networkResponse.headers.get("content-type") || "";
+          if (networkResponse.status >= 400 || contentType.includes("text/html")) {
+            // Chunk hash tidak lagi cocok di server -> bersihkan shell HTML lama agar reload berikutnya sinkron
+            caches.delete(SHELL_CACHE).catch(function () {});
+            return Response.error();
+          }
           if (networkResponse && networkResponse.status === 200) {
             const staticCache = await caches.open(STATIC_CACHE);
             await staticCache.put(request, networkResponse.clone());
           }
           return networkResponse;
         } catch (fetchErr) {
-          const cached =
-            (await caches.match(request)) ||
-            (await caches.match(request, { ignoreSearch: true }));
+          const cached = await caches.match(request);
           if (cached) return cached;
 
           return Response.error();

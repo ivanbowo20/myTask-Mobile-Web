@@ -61,6 +61,10 @@ const filesToCheck = [
   'components/tugas/InviteJoinClient.jsx',
   'app/(dashboard)/tugas/kolaborasi/page.js',
   'lib/notifications/collab-push.js',
+  'lib/pwa-recovery.js',
+  'components/auth/WebViewBanner.jsx',
+  'components/ui/ChunkErrorRecovery.js',
+  'app/error.js',
 ];
 
 const allowedGlobals = new Set([

@@ -12,6 +12,7 @@ import * as collabService from "../../lib/modules/collaboration/collab.service.j
 import { query, withTransaction } from "../../lib/db.js";
 import { mapRowToTask } from "../../lib/modules/tasks/task.schemas.js";
 import { reconcileTaskCompletion } from "../../lib/sync/subtasks.js";
+import { isChunkLoadFailure, detectInAppBrowser } from "../../lib/pwa-recovery.js";
 
 function setupMockUsersAndTask() {
   // Force mock DB mode for deterministic unit test isolation
@@ -357,4 +358,34 @@ test("A2 PWA Push diprioritaskan dan email hanya fallback jika belum punya push 
     delete globalThis.__mockCollabPushSender;
     delete globalThis.__mockCollabEmailSender;
   }
+});
+
+test("isChunkLoadFailure dan detectInAppBrowser mendeteksi chunk 404 HTML & WebView TikTok/WhatsApp", () => {
+  assert.equal(isChunkLoadFailure({ name: "ChunkLoadError", message: "Loading chunk 123 failed" }), true);
+  assert.equal(
+    isChunkLoadFailure({ message: "Unexpected token '<'" }, "https://app.vercel.app/_next/static/chunks/main.js"),
+    true
+  );
+  assert.equal(
+    isChunkLoadFailure({ message: "Unexpected token '<'" }, "https://app.vercel.app/api/other"),
+    false
+  );
+  assert.equal(isChunkLoadFailure({ message: "Network request failed" }), false);
+
+  assert.deepEqual(detectInAppBrowser("Mozilla/5.0 ... BytedanceWebview/1.0"), {
+    isInApp: true,
+    appName: "TikTok",
+  });
+  assert.deepEqual(detectInAppBrowser("WhatsApp/2.24 Android"), {
+    isInApp: true,
+    appName: "WhatsApp",
+  });
+  assert.deepEqual(detectInAppBrowser("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36"), {
+    isInApp: true,
+    appName: "Browser Aplikasi",
+  });
+  assert.deepEqual(
+    detectInAppBrowser("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36"),
+    { isInApp: false, appName: "" }
+  );
 });
