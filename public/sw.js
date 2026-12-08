@@ -516,18 +516,35 @@ self.addEventListener("push", function (event) {
 // 7. Notification Click Lifecycle
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || "/dashboard";
+  const rawUrl = event.notification.data?.url;
+  const safePath =
+    typeof rawUrl === "string" && rawUrl.startsWith("/") && !rawUrl.startsWith("//")
+      ? rawUrl
+      : "/dashboard";
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+    (async () => {
+      const targetHref = new URL(safePath, self.location.origin).href;
+      const clientList = await clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+
       for (const client of clientList) {
-        if (client.url && client.url.includes("/dashboard") && "focus" in client) {
-          return client.focus();
-        }
+        try {
+          const clientUrl = new URL(client.url);
+          if (clientUrl.origin === self.location.origin && "focus" in client) {
+            if (client.url !== targetHref && "navigate" in client) {
+              await client.navigate(targetHref);
+            }
+            return await client.focus();
+          }
+        } catch (_) {}
       }
+
       if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
+        return await clients.openWindow(targetHref);
       }
-    })
+    })()
   );
 });

@@ -26,6 +26,9 @@ export default function Navbar({
   upcomingTasks = [],
   categories = [],
   onMarkDone,
+  collabNotifications,
+  onRespondCollabInvite,
+  onRespondJoinRequest,
 }) {
   const router = useRouter();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -194,6 +197,9 @@ export default function Navbar({
               upcomingTasks={upcomingTasks}
               categories={categories}
               onMarkDone={onMarkDone}
+              collabNotifications={collabNotifications}
+              onRespondCollabInvite={onRespondCollabInvite}
+              onRespondJoinRequest={onRespondJoinRequest}
             />
 
           {/* User Profile Menu */}

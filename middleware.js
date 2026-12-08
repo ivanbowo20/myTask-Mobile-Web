@@ -25,9 +25,14 @@ export function middleware(request) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // Jika mencoba akses dashboard/tugas/dll tanpa sesi aktif -> lempar ke login
+  // Jika mencoba akses dashboard/tugas/dll tanpa sesi aktif -> lempar ke login dengan callbackUrl
   if (isDashboardPage && !sessionToken) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const loginUrl = new URL("/login", request.url);
+    const fullTarget = `${pathname}${request.nextUrl.search || ""}`;
+    if (fullTarget.startsWith("/") && !fullTarget.startsWith("//")) {
+      loginUrl.searchParams.set("callbackUrl", fullTarget);
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   // Catatan: Pengecekan sesi untuk halaman auth (/login, /register) dipindahkan ke AuthLayout

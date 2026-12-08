@@ -51,6 +51,16 @@ const filesToCheck = [
   'components/notifikasi/NotificationBanner.js',
   'lib/modules/tasks/task.service.js',
   'scripts/setup-supabase-cron.js',
+  'lib/modules/collaboration/collab.schemas.js',
+  'lib/modules/collaboration/collab.repository.js',
+  'lib/modules/collaboration/collab.service.js',
+  'lib/realtime/collab-channel.js',
+  'components/tugas/ShareTaskModal.js',
+  'components/tugas/CollabApprovalBanner.jsx',
+  'components/tugas/TaskScopeSwitcher.jsx',
+  'components/tugas/InviteJoinClient.jsx',
+  'app/(dashboard)/tugas/kolaborasi/page.js',
+  'lib/notifications/collab-push.js',
 ];
 
 const allowedGlobals = new Set([

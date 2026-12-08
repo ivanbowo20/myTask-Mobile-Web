@@ -15,7 +15,7 @@ const nextConfig = {
       ? "script-src 'self' 'unsafe-inline'"
       : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
     const connectSrc = isProd
-      ? "connect-src 'self' https:"
+      ? "connect-src 'self' https: wss://*.supabase.co"
       : "connect-src 'self' https: ws: wss:";
     const cspValue = [
       "default-src 'self'",

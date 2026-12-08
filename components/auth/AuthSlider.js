@@ -26,6 +26,23 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function getSafeCallbackUrl(fallback = "/dashboard") {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = new URLSearchParams(window.location.search).get("callbackUrl");
+    if (!raw) return fallback;
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+      return fallback;
+    }
+    const parsed = new URL(trimmed, window.location.origin);
+    if (parsed.origin !== window.location.origin) return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 function InlineFieldError({ message }) {
   if (!message) return null;
   return (
@@ -253,11 +270,12 @@ export default function AuthSlider({ initialMode = "login" }) {
           }
           popupRef.current = null;
 
+          const targetUrl = getSafeCallbackUrl("/dashboard");
           toast.success("Berhasil masuk dengan Google! Selamat datang.");
           if (typeof window !== "undefined") {
-            window.location.assign("/dashboard");
+            window.location.assign(targetUrl);
           } else {
-            router.push("/dashboard");
+            router.push(targetUrl);
             router.refresh();
           }
           return;
@@ -469,10 +487,11 @@ export default function AuthSlider({ initialMode = "login" }) {
         ? `/api/auth/popup-callback?flow=${encodeURIComponent(flowId)}&error=auth_callback_failed`
         : "/api/auth/popup-callback?error=auth_callback_failed";
 
+      const targetUrl = getSafeCallbackUrl("/dashboard");
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: inIframe ? popupCallbackUrl : "/dashboard",
-        newUserURL: inIframe ? popupCallbackUrl : "/dashboard",
+        callbackURL: inIframe ? popupCallbackUrl : targetUrl,
+        newUserURL: inIframe ? popupCallbackUrl : targetUrl,
         errorCallbackURL: inIframe ? popupErrorUrl : "/login?error=auth_callback_failed",
         disableRedirect: inIframe,
       });
@@ -573,11 +592,12 @@ export default function AuthSlider({ initialMode = "login" }) {
     setLoginLoading(true);
 
     try {
+      const targetUrl = getSafeCallbackUrl("/dashboard");
       const { data, error: signInError } = await authClient.signIn.email({
         email: loginEmail.trim(),
         password: loginPassword,
         rememberMe,
-        callbackURL: "/dashboard",
+        callbackURL: targetUrl,
       });
 
       if (signInError) {
@@ -592,7 +612,7 @@ export default function AuthSlider({ initialMode = "login" }) {
       }
 
       toast.success("Berhasil masuk! Selamat datang kembali.");
-      router.push("/dashboard");
+      router.push(targetUrl);
     } catch (err) {
       setLoginError(err?.message || "Terjadi kendala koneksi saat masuk.");
       setLoginLoading(false);
@@ -635,11 +655,12 @@ export default function AuthSlider({ initialMode = "login" }) {
     setRegisterLoading(true);
 
     try {
+      const targetUrl = getSafeCallbackUrl("/dashboard");
       const { data, error: signUpError } = await authClient.signUp.email({
         email: registerEmail.trim(),
         password: registerPassword,
         name: nama.trim(),
-        callbackURL: "/dashboard",
+        callbackURL: targetUrl,
       });
 
       if (signUpError) {
@@ -668,7 +689,7 @@ export default function AuthSlider({ initialMode = "login" }) {
       }
 
       toast.success("Akun berhasil dibuat! Selamat datang di MyTask.");
-      router.push("/dashboard");
+      router.push(targetUrl);
     } catch (err) {
       setRegisterError(err?.message || "Terjadi kesalahan saat mendaftar.");
       setRegisterLoading(false);

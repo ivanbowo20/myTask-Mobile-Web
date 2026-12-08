@@ -158,7 +158,11 @@ export async function PUT(request) {
       );
     }
 
-    const result = await taskService.updateTask(session.user.id, parsedBody.body);
+    const result = await taskService.updateTask(
+      session.user.id,
+      parsedBody.body,
+      session.user.name || session.user.email || null
+    );
 
     if (result.error) {
       return NextResponse.json(

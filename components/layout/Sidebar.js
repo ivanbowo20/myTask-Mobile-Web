@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import {
   SquaresFour,
   CheckSquareOffset,
+  UsersThree,
   BookBookmark,
   FolderSimple,
   GearSix,
@@ -37,6 +38,12 @@ export default function Sidebar({
       badge: badges.total,
     },
     {
+      href: "/tugas/kolaborasi",
+      label: "Kolaborasi",
+      icon: UsersThree,
+      badge: badges.kolaborasi,
+    },
+    {
       href: "/notebook",
       label: "Notebook",
       icon: BookBookmark,
@@ -59,7 +66,11 @@ export default function Sidebar({
   ];
 
   function renderLinkItem({ href, label, icon: Icon, badge, badgeColor }) {
-    const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
+    const isActive =
+      href === "/tugas"
+        ? pathname === "/tugas" ||
+          (pathname.startsWith("/tugas/") && !pathname.startsWith("/tugas/kolaborasi"))
+        : pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
     const isHovered = hoveredHref === href;
 
     return (

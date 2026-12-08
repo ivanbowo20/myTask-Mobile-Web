@@ -54,3 +54,6 @@ remotion-arena/
 
 # AI Studio chat attachments
 /public/assets/aistudio/
+
+# Local stray home/MCP token folder guard
+~/

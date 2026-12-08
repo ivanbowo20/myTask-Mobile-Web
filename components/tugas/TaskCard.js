@@ -9,6 +9,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
+import { UsersThree, SignOut } from "@phosphor-icons/react";
 import { formatTanggal, hitungSisaWaktu, hitungStatusDeadline, cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { triggerConfettiBurst, triggerStarBurst } from "@/lib/dopamine-fx";
@@ -267,6 +268,19 @@ function SubtaskTreeList({
   );
 }
 
+function formatCollabTimeAgo(iso) {
+  if (!iso) return "";
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 45) return "baru saja";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} mnt lalu`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} jam lalu`;
+  return formatTanggal(iso);
+}
+
 const TaskCard = memo(function TaskCard({
   task,
   kategori,
@@ -275,6 +289,8 @@ const TaskCard = memo(function TaskCard({
   onToggleSubtask,
   onEdit,
   onDelete,
+  onShare,
+  onLeave,
   index = 0,
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -282,6 +298,20 @@ const TaskCard = memo(function TaskCard({
   const isDesktop = useDesktopMotion();
   const tasksCtx = useTasks();
   const handleToggleSubtask = onToggleSubtask || tasksCtx?.toggleSubtask;
+  const handleShareTask = onShare || tasksCtx?.openShareTask;
+  const handleLeaveTask = onLeave || tasksCtx?.leaveSharedTask;
+
+  const resolvedKategori = kategori || task.sharedCategory || null;
+  const isCollaboratorRole = task.accessRole === "editor";
+  const collaborators = Array.isArray(task.collaborators) ? task.collaborators : [];
+  const memberAvatars = [
+    ...(task.ownerInfo ? [task.ownerInfo] : []),
+    ...collaborators,
+  ].filter((m, idx, arr) => m?.id && arr.findIndex((x) => x.id === m.id) === idx);
+  const lastEditedText =
+    task.isShared && task.lastEditedByName
+      ? `Diubah oleh ${task.lastEditedByName}${task.updatedAt ? ` · ${formatCollabTimeAgo(task.updatedAt)}` : ""}`
+      : "";
 
   const subtasks = getActiveSubtasks(task.subtasks);
   const totalSubtasks = subtasks.length;
@@ -379,19 +409,29 @@ const TaskCard = memo(function TaskCard({
             </h3>
 
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">
-              {kategori ? (
+              {resolvedKategori ? (
                 <span
                   className="inline-flex items-center gap-1 font-medium shrink-0"
-                  style={{ color: kategori.warna }}
+                  style={{ color: resolvedKategori.warna }}
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: kategori.warna }}
+                    style={{ backgroundColor: resolvedKategori.warna }}
                   />
-                  <span className="truncate max-w-[85px]">{kategori.nama}</span>
+                  <span className="truncate max-w-[85px]">{resolvedKategori.nama}</span>
                 </span>
               ) : (
                 <span className="text-[var(--text-muted)] shrink-0">Umum</span>
+              )}
+
+              {task.isShared && (
+                <>
+                  <span className="text-[var(--text-muted)] shrink-0">·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--theme-glow-subtle)] text-[var(--theme-accent,#D97706)] shrink-0">
+                    <UsersThree weight="fill" className="w-3 h-3" />
+                    <span>{memberAvatars.length || 2}</span>
+                  </span>
+                </>
               )}
 
               <span className="text-[var(--text-muted)] shrink-0">·</span>
@@ -542,27 +582,65 @@ const TaskCard = memo(function TaskCard({
                 </div>
               )}
 
-              {/* Tombol Aksi: Ubah & Hapus (Tap Target >= 44px) */}
-              <div className="grid grid-cols-2 gap-2 pt-1.5">
+              {/* Info Kolaborasi & Pengubah Terakhir (Mobile) */}
+              {task.isShared && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  <span>
+                    {isCollaboratorRole && task.ownerInfo?.name
+                      ? `Pemilik: ${task.ownerInfo.name}`
+                      : `Kolaborasi (${memberAvatars.length} anggota)`}
+                  </span>
+                  {lastEditedText && (
+                    <span suppressHydrationWarning={true} className="text-[var(--text-muted)]">
+                      {lastEditedText}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Tombol Aksi: Bagikan, Ubah & Hapus/Keluar (Tap Target >= 44px) */}
+              <div className="grid grid-cols-3 gap-2 pt-1.5">
                 <button
                   type="button"
-                  onClick={() => onEdit(task)}
-                  aria-label={`Ubah tugas ${task.judul}`}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-hover)] border border-[var(--glass-border)] text-[var(--text-primary)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+                  onClick={() => handleShareTask?.(task)}
+                  aria-label={`Kelola kolaborasi ${task.judul}`}
+                  className="min-h-[44px] px-2.5 py-2 rounded-xl bg-[var(--theme-glow-subtle)] hover:bg-[var(--glass-bg-hover)] border border-[var(--glass-border)] text-[var(--theme-accent,#D97706)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
                 >
-                  <Pencil className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                  Ubah Tugas
+                  <UsersThree weight="duotone" className="w-3.5 h-3.5" />
+                  <span>{task.isShared ? "Anggota" : "Bagikan"}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => onDelete(task)}
-                  aria-label={`Hapus tugas ${task.judul}`}
-                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#E88B8B]/10 hover:bg-[#E88B8B]/20 border border-[#E88B8B]/20 hover:border-[#E88B8B]/40 text-[#E88B8B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+                  onClick={() => onEdit(task)}
+                  aria-label={`Ubah tugas ${task.judul}`}
+                  className="min-h-[44px] px-2.5 py-2 rounded-xl bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-hover)] border border-[var(--glass-border)] text-[var(--text-primary)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Hapus Tugas
+                  <Pencil className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                  <span>Ubah</span>
                 </button>
+
+                {isCollaboratorRole ? (
+                  <button
+                    type="button"
+                    onClick={() => handleLeaveTask?.(task.id)}
+                    aria-label={`Keluar dari tugas ${task.judul}`}
+                    className="min-h-[44px] px-2.5 py-2 rounded-xl bg-[#E88B8B]/10 hover:bg-[#E88B8B]/20 border border-[#E88B8B]/20 hover:border-[#E88B8B]/40 text-[#E88B8B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+                  >
+                    <SignOut className="w-3.5 h-3.5" />
+                    <span>Keluar</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(task)}
+                    aria-label={`Hapus tugas ${task.judul}`}
+                    className="min-h-[44px] px-2.5 py-2 rounded-xl bg-[#E88B8B]/10 hover:bg-[#E88B8B]/20 border border-[#E88B8B]/20 hover:border-[#E88B8B]/40 text-[#E88B8B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -715,23 +793,61 @@ const TaskCard = memo(function TaskCard({
           </div>
         )}
 
+        {/* Desktop Metadata Kolaborasi & Pengubah Terakhir */}
+        {task.isShared && (
+          <div className="pl-8 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="flex -space-x-1.5 shrink-0">
+                {memberAvatars.slice(0, 3).map((m) => (
+                  <span
+                    key={m.id}
+                    title={m.name}
+                    className="w-5 h-5 rounded-full bg-[var(--theme-glow-subtle)] border border-[var(--theme-nav-bg,#121110)] flex items-center justify-center text-[9px] font-bold text-[var(--theme-accent,#D97706)] overflow-hidden"
+                  >
+                    {m.image ? (
+                      <img src={m.image} alt={m.name} className="w-full h-full object-cover" />
+                    ) : (
+                      (m.name || "U").slice(0, 1).toUpperCase()
+                    )}
+                  </span>
+                ))}
+                {memberAvatars.length > 3 && (
+                  <span className="w-5 h-5 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] flex items-center justify-center text-[9px] font-semibold text-[var(--text-secondary)]">
+                    +{memberAvatars.length - 3}
+                  </span>
+                )}
+              </div>
+              <span className="text-[var(--text-secondary)] truncate">
+                {isCollaboratorRole && task.ownerInfo?.name
+                  ? `Milik ${task.ownerInfo.name}`
+                  : `Kolaborasi (${memberAvatars.length})`}
+              </span>
+            </div>
+            {lastEditedText && (
+              <span suppressHydrationWarning={true} className="text-[var(--text-muted)] truncate">
+                {lastEditedText}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Footer Metadata & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--glass-border)] text-xs">
           {/* Left: Kategori & Status Pills */}
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            {kategori ? (
+            {resolvedKategori ? (
               <span
                 className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-[var(--glass-border)] whitespace-nowrap"
                 style={{
-                  backgroundColor: `${kategori.warna}20`,
-                  color: kategori.warna,
+                  backgroundColor: `${resolvedKategori.warna}20`,
+                  color: resolvedKategori.warna,
                 }}
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: kategori.warna }}
+                  style={{ backgroundColor: resolvedKategori.warna }}
                 />
-                {kategori.nama}
+                {resolvedKategori.nama}
               </span>
             ) : (
               <span className="text-[var(--text-muted)] text-[11px]">Tanpa Kategori</span>
@@ -760,8 +876,23 @@ const TaskCard = memo(function TaskCard({
             )}
           </div>
 
-          {/* Right: Actions (Edit, Trash) & Tanggal */}
+          {/* Right: Actions (Bagikan, Edit, Trash/Leave) & Tanggal */}
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleShareTask?.(task)}
+              aria-label={`Kelola kolaborasi ${task.judul}`}
+              title={task.isShared ? "Kelola anggota kolaborasi" : "Bagikan tugas ke teman"}
+              className={cn(
+                "min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent,#D97706)] cursor-pointer",
+                task.isShared
+                  ? "text-[var(--theme-accent,#D97706)] bg-[var(--theme-glow-subtle)] hover:bg-[var(--glass-bg-hover)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)]"
+              )}
+            >
+              <UsersThree weight={task.isShared ? "fill" : "regular"} className="w-4 h-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => onEdit(task)}
@@ -772,15 +903,27 @@ const TaskCard = memo(function TaskCard({
               <Pencil className="w-3.5 h-3.5" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => onDelete(task)}
-              aria-label={`Hapus tugas ${task.judul}`}
-              title="Hapus tugas"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[#E88B8B] hover:bg-[#E88B8B]/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E88B8B] cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            {isCollaboratorRole ? (
+              <button
+                type="button"
+                onClick={() => handleLeaveTask?.(task.id)}
+                aria-label={`Keluar dari tugas ${task.judul}`}
+                title="Keluar dari tugas kolaborasi"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[#E88B8B] hover:bg-[#E88B8B]/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E88B8B] cursor-pointer"
+              >
+                <SignOut className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onDelete(task)}
+                aria-label={`Hapus tugas ${task.judul}`}
+                title="Hapus tugas"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[#E88B8B] hover:bg-[#E88B8B]/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E88B8B] cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
 
             <div className="flex items-center gap-1.5 text-[var(--text-secondary)] text-[11px] pl-1">
               {task.deadline ? (

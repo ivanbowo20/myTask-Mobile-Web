@@ -6,6 +6,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import BottomNav from "@/components/layout/BottomNav";
 import AddTaskModal from "@/components/tugas/AddTaskModal";
 import EditTaskModal from "@/components/tugas/EditTaskModal";
+import ShareTaskModal from "@/components/tugas/ShareTaskModal";
 import AddCategoryModal from "@/components/kategori/AddCategoryModal";
 import EditCategoryModal from "@/components/kategori/EditCategoryModal";
 import AddNotebookModal from "@/components/notebook/AddNotebookModal";
@@ -58,6 +59,11 @@ export default function DashboardShell({ children }) {
     openAddTask,
     editingTask,
     closeEditTask,
+    sharingTask,
+    closeShareTask,
+    collabNotifications,
+    respondCollabInvite,
+    respondJoinRequest,
     isAddCategoryOpen,
     closeAddCategory,
     openAddCategory,
@@ -110,6 +116,9 @@ export default function DashboardShell({ children }) {
         upcomingTasks={stats.upcomingList}
         categories={categories}
         onMarkDone={toggleComplete}
+        collabNotifications={collabNotifications}
+        onRespondCollabInvite={respondCollabInvite}
+        onRespondJoinRequest={respondJoinRequest}
       />
 
       <div className="flex-1 flex pt-[calc(4rem+env(safe-area-inset-top,0px))]">
@@ -117,11 +126,12 @@ export default function DashboardShell({ children }) {
         <Sidebar
           badges={{
             total: stats.total,
+            kolaborasi: (stats.shared || 0) + (stats.collabNotifCount || 0),
             hariIni: stats.today,
             penting: stats.important,
             selesai: stats.completed,
             kategori: categories.length,
-            notifikasi: stats.overdue + stats.today,
+            notifikasi: stats.overdue + stats.today + (stats.collabNotifCount || 0),
             notebook: notebookTotal,
           }}
         />
@@ -154,6 +164,16 @@ export default function DashboardShell({ children }) {
         onUpdateTask={updateTask}
         onOpenAddCategory={openAddCategory}
       />
+
+      <SafeModalBoundary>
+        {Boolean(sharingTask) && (
+          <ShareTaskModal
+            isOpen={Boolean(sharingTask)}
+            onClose={closeShareTask}
+            task={sharingTask}
+          />
+        )}
+      </SafeModalBoundary>
 
       <AddCategoryModal
         isOpen={isAddCategoryOpen}

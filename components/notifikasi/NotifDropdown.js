@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Bell, ArrowRight } from "lucide-react";
+import { Bell, ArrowRight, Check, X } from "lucide-react";
+import { UsersThree } from "@phosphor-icons/react";
 import NotifItem from "./NotifItem";
 import { getKategoriById } from "@/lib/utils";
 
@@ -12,11 +13,38 @@ export default function NotifDropdown({
   upcomingTasks = [],
   categories = [],
   onMarkDone,
+  collabNotifications = { incomingInvites: [], incomingJoinRequests: [] },
+  onRespondCollabInvite,
+  onRespondJoinRequest,
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [busyCollabKey, setBusyCollabKey] = useState(null);
   const dropdownRef = useRef(null);
 
-  const totalNotif = overdueTasks.length + todayTasks.length;
+  const incomingInvites = collabNotifications?.incomingInvites || [];
+  const incomingJoinRequests = collabNotifications?.incomingJoinRequests || [];
+  const collabCount = incomingInvites.length + incomingJoinRequests.length;
+  const totalNotif = overdueTasks.length + todayTasks.length + collabCount;
+
+  async function handleInviteAction(id, decision) {
+    if (!onRespondCollabInvite) return;
+    setBusyCollabKey(`inv_${id}`);
+    try {
+      await onRespondCollabInvite(id, decision);
+    } finally {
+      setBusyCollabKey(null);
+    }
+  }
+
+  async function handleJoinAction(id, decision) {
+    if (!onRespondJoinRequest) return;
+    setBusyCollabKey(`req_${id}`);
+    try {
+      await onRespondJoinRequest(id, decision);
+    } finally {
+      setBusyCollabKey(null);
+    }
+  }
 
   // Close when clicking outside or pressing Escape
   useEffect(() => {
@@ -83,6 +111,78 @@ export default function NotifDropdown({
 
           {/* List Content */}
           <div className="overflow-y-auto p-3 space-y-4 flex-1">
+            {/* Persetujuan Kolaborasi (Terima / Tolak) */}
+            {collabCount > 0 && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold text-[var(--theme-accent,#D97706)] uppercase tracking-wider flex items-center gap-1.5">
+                  <UsersThree weight="fill" className="w-3.5 h-3.5" />
+                  Kolaborasi Menunggu ({collabCount})
+                </p>
+                <div className="space-y-2">
+                  {incomingInvites.map((inv) => (
+                    <div
+                      key={`dd-inv-${inv.id}`}
+                      className="p-2.5 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] space-y-2"
+                    >
+                      <p className="text-xs font-semibold text-[var(--text-primary)] leading-snug">
+                        {inv.actorName} mengundang Anda ke &ldquo;{inv.taskTitle}&rdquo;
+                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busyCollabKey === `inv_${inv.id}`}
+                          onClick={() => handleInviteAction(inv.id, "accept")}
+                          className="min-h-[34px] flex-1 px-2.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-fab-text,#0A0A0A)] text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <Check className="w-3 h-3" />
+                          Terima
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyCollabKey === `inv_${inv.id}`}
+                          onClick={() => handleInviteAction(inv.id, "decline")}
+                          className="min-h-[34px] flex-1 px-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)] text-[11px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          Tolak
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {incomingJoinRequests.map((req) => (
+                    <div
+                      key={`dd-req-${req.id}`}
+                      className="p-2.5 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] space-y-2"
+                    >
+                      <p className="text-xs font-semibold text-[var(--text-primary)] leading-snug">
+                        {req.actorName} minta gabung ke &ldquo;{req.taskTitle}&rdquo;
+                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busyCollabKey === `req_${req.id}`}
+                          onClick={() => handleJoinAction(req.id, "accept")}
+                          className="min-h-[34px] flex-1 px-2.5 rounded-lg bg-[var(--theme-accent)] text-[var(--theme-fab-text,#0A0A0A)] text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <Check className="w-3 h-3" />
+                          Terima
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyCollabKey === `req_${req.id}`}
+                          onClick={() => handleJoinAction(req.id, "decline")}
+                          className="min-h-[34px] flex-1 px-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)] text-[11px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          Tolak
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Terlewat */}
             {overdueTasks.length > 0 && (
               <div className="space-y-2">

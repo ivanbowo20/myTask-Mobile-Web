@@ -18,6 +18,8 @@ import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
 import { useDesktopMotion } from "@/lib/use-desktop-motion";
 import CustomSelect from "@/components/ui/CustomSelect";
+import TaskScopeSwitcher from "@/components/tugas/TaskScopeSwitcher";
+import CollabApprovalBanner from "@/components/tugas/CollabApprovalBanner";
 import { useTasks } from "@/lib/task-context";
 import { getKategoriById, cn } from "@/lib/utils";
 import { getActiveSubtasks } from "@/lib/sync/subtasks";
@@ -140,8 +142,12 @@ function AllTasksContent() {
               Kelola seluruh daftar tugas, filter kategori, dan atur prioritas kerja Anda.
             </p>
           </div>
+
+          <TaskScopeSwitcher className="z-10" />
         </div>
       </MotionContainer>
+
+      <CollabApprovalBanner />
 
       {/* Status Filter Tabs with Arc UI Sliding Pill */}
       <MotionContainer delay={1} className="rounded-xl">

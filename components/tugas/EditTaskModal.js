@@ -12,6 +12,8 @@ import AnimatedCheckbox from "@/components/ui/AnimatedCheckbox";
 import Magnet from "@/components/ui/Magnet";
 import SubtaskEditorSection from "./SubtaskEditorSection";
 import { Plus, Loader2 } from "lucide-react";
+import { UsersThree } from "@phosphor-icons/react";
+import { useTasks } from "@/lib/task-context";
 import { getActiveSubtasks, reconcileTaskCompletion } from "@/lib/sync/subtasks";
 
 export default function EditTaskModal({
@@ -22,6 +24,8 @@ export default function EditTaskModal({
   onUpdateTask,
   onOpenAddCategory,
 }) {
+  const { openShareTask } = useTasks();
+  const isCollaboratorRole = task?.accessRole === "editor";
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -193,7 +197,7 @@ export default function EditTaskModal({
           <DeadlineAlert message="Perubahan tenggat waktu tidak boleh berada di masa lalu. Harap tentukan waktu mendatang." />
         )}
 
-        {/* Perbaikan Bug #1: Quick Add Kategori muncul di EditTaskModal juga! */}
+        {/* Kategori: Owner dapat mengubah; Kolaborator melihat info read-only */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label
@@ -202,25 +206,60 @@ export default function EditTaskModal({
             >
               Kategori
             </label>
-            <Magnet padding={40} magnetStrength={3} maxOffset={6}>
-              <button
-                type="button"
-                onClick={onOpenAddCategory}
-                className="text-xs text-[#FAFAFA] hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-medium transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Tambah Kategori Baru
-              </button>
-            </Magnet>
+            {!isCollaboratorRole && (
+              <Magnet padding={40} magnetStrength={3} maxOffset={6}>
+                <button
+                  type="button"
+                  onClick={onOpenAddCategory}
+                  className="text-xs text-[#FAFAFA] hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-medium transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Tambah Kategori Baru
+                </button>
+              </Magnet>
+            )}
           </div>
-          <CustomSelect
-            id="edit-task-category"
-            value={kategoriId}
-            onChange={setKategoriId}
-            categories={categories}
-            onOpenAddCategory={onOpenAddCategory}
-          />
+          {isCollaboratorRole ? (
+            <div className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/[0.02] border border-white/[0.08] flex items-center justify-between gap-2 text-sm text-zinc-300">
+              <span>{task?.sharedCategory?.nama || "Tanpa Kategori"}</span>
+              <span className="text-[11px] text-zinc-400">
+                Milik {task?.ownerInfo?.name || "pembuat tugas"}
+              </span>
+            </div>
+          ) : (
+            <CustomSelect
+              id="edit-task-category"
+              value={kategoriId}
+              onChange={setKategoriId}
+              categories={categories}
+              onOpenAddCategory={onOpenAddCategory}
+            />
+          )}
         </div>
+
+        {/* Pintasan Kolaborasi */}
+        {task && (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openShareTask?.(task);
+              }}
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.1] text-xs font-semibold text-zinc-200 inline-flex items-center justify-between transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <UsersThree weight="duotone" className="w-4 h-4 text-[var(--theme-accent,#D97706)]" />
+                <span>Kelola Kolaborator &amp; Link Undangan</span>
+              </span>
+              <span className="text-[11px] text-zinc-400">
+                {task.isShared
+                  ? `${(task.collaborators?.length || 0) + 1} anggota`
+                  : "Bagikan"}
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* Prioritas Checkbox */}
         <div className="pt-1">

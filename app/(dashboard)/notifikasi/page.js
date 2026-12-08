@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
 import NotificationBanner from "@/components/notifikasi/NotificationBanner";
+import CollabApprovalBanner from "@/components/tugas/CollabApprovalBanner";
 import { useTasks } from "@/lib/task-context";
 import { getKategoriById } from "@/lib/utils";
 
@@ -37,11 +38,11 @@ export default function NotificationsPage() {
               Pusat Notifikasi
             </h1>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)] shadow-sm">
-              {overdueList.length + todayList.length + upcomingList.length} jadwal aktif
+              {overdueList.length + todayList.length + upcomingList.length + (stats.collabNotifCount || 0)} aktif
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Ringkasan seluruh pengingat tenggat waktu tugas, terbagi dalam tiga tingkatan urgensi.
+            Ringkasan pengingat tenggat waktu tugas dan persetujuan kolaborasi kelompok.
           </p>
         </div>
       </MotionContainer>
@@ -50,6 +51,9 @@ export default function NotificationsPage() {
       <MotionContainer delay={1} className="rounded-2xl">
         <NotificationBanner dismissible={false} />
       </MotionContainer>
+
+      {/* Persetujuan Kolaborasi (Terima / Tolak) */}
+      <CollabApprovalBanner />
 
       {/* Section 1: Tenggat Terlewat */}
       <MotionContainer delay={2} overflowVisible animateEntrance={false} className="rounded-2xl">
