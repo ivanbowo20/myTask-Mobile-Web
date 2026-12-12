@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   SquaresFour,
   CheckSquareOffset,
@@ -21,6 +21,7 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const { openThemeModal, isThemeModalOpen } = useTheme();
+  const prefersReduced = useReducedMotion();
   const [hoveredHref, setHoveredHref] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isAsideHovered, setIsAsideHovered] = useState(false);
@@ -171,7 +172,10 @@ export default function Sidebar({
   }
 
   return (
-    <aside
+    <motion.aside
+      initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
@@ -320,6 +324,6 @@ export default function Sidebar({
           © 2026 Manajemen Pintar
         </p>
       </div>
-    </aside>
+    </motion.aside>
   );
 }

@@ -4,7 +4,7 @@ import { useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useDesktopMotion } from '@/lib/use-desktop-motion';
+import { useMotionTier } from '@/lib/use-desktop-motion';
 import { cn } from '@/lib/utils';
 
 if (typeof window !== 'undefined') {
@@ -14,45 +14,46 @@ if (typeof window !== 'undefined') {
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-const DESKTOP_MEDIA_QUERY =
-  '(min-width: 1024px) and (prefers-reduced-motion: no-preference)';
+const MOTION_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 
 /**
  * DesktopStaggerGroup
  *
- * Orkestrator GSAP + ScrollTrigger khusus desktop (>= 1024px):
- * - Memutar animasi masuk berurutan (opacity 0->1, y 18->0, scale 0.97->1, jeda 55ms, durasi 0.35s).
- * - Kartu yang sudah masuk viewport langsung beranimasi instan; kartu di bawah fold memakai
- *   ScrollTrigger.batch (once: true) saat discroll masuk layar.
+ * Orkestrator GSAP + ScrollTrigger dengan Tiered Motion:
+ * - Desktop ('full', >= 1024px): opacity 0->1, y 16->0, scale 0.98->1, jeda 80ms, durasi 0.36s.
+ * - Tablet & Mobile ('lite', < 1024px): opacity 0->1, y 10->0, tanpa scale/hover listener (GPU-only).
+ * - Kartu di bawah fold memakai ScrollTrigger.batch (once: true) saat discroll masuk layar.
  * - replayKey memutar ulang stagger halus saat filter / kategori / paginasi berubah.
- * - clearProps: 'transform,opacity' membersihkan inline style GSAP setelah selesai agar
- *   Framer Motion whileHover tidak pernah bentrok koordinat transform.
- * - Mobile (< 1024px): 100% passthrough <div> statis tanpa GSAP & tanpa listener.
  */
 export function DesktopStaggerGroup({
   children,
   className = '',
   replayKey = 'default',
-  stagger = 0.055,
-  duration = 0.35,
-  yOffset = 18,
-  initialScale = 0.97,
+  stagger = 0.08,
+  duration = 0.36,
+  yOffset = 16,
+  initialScale = 0.98,
   delay = 0,
   itemSelector = ':scope > [data-card-reveal]',
   ...rest
 }) {
-  const isDesktop = useDesktopMotion();
+  const { shouldAnimate, isDesktop } = useMotionTier();
   const containerRef = useRef(null);
 
   useIsomorphicLayoutEffect(() => {
     const container = containerRef.current;
-    if (!container || !isDesktop) return undefined;
+    if (!container || !shouldAnimate) return undefined;
 
     let safetyTimer = null;
     let rafId = null;
     const mm = gsap.matchMedia();
 
-    mm.add(DESKTOP_MEDIA_QUERY, () => {
+    const activeY = isDesktop ? yOffset : Math.min(yOffset, 10);
+    const activeScale = isDesktop ? initialScale : 1;
+    const activeDuration = isDesktop ? duration : Math.min(duration, 0.26);
+    const activeDelay = isDesktop ? delay : Math.min(delay, 0.14);
+
+    mm.add(MOTION_MEDIA_QUERY, () => {
       const items = Array.from(container.querySelectorAll(itemSelector));
       if (items.length === 0) return undefined;
 
@@ -69,22 +70,26 @@ export function DesktopStaggerGroup({
         }
       }
 
+      const activeStagger = isDesktop
+        ? stagger
+        : Math.min(stagger, 0.24 / Math.max(aboveFold.length - 1, 1), 0.05);
+
       if (aboveFold.length > 0) {
         gsap.fromTo(
           aboveFold,
           {
             autoAlpha: 0,
-            y: yOffset,
-            scale: initialScale,
+            y: activeY,
+            scale: activeScale,
             willChange: 'transform, opacity',
           },
           {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration,
-            delay,
-            stagger: { each: stagger, from: 'start' },
+            duration: activeDuration,
+            delay: activeDelay,
+            stagger: { each: activeStagger, from: 'start' },
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,visibility,willChange',
@@ -93,10 +98,11 @@ export function DesktopStaggerGroup({
       }
 
       if (belowFold.length > 0) {
+        const batchStagger = isDesktop ? stagger : 0.045;
         gsap.set(belowFold, {
           autoAlpha: 0,
-          y: yOffset,
-          scale: initialScale,
+          y: activeY,
+          scale: activeScale,
         });
 
         ScrollTrigger.batch(belowFold, {
@@ -107,8 +113,8 @@ export function DesktopStaggerGroup({
               autoAlpha: 1,
               y: 0,
               scale: 1,
-              duration,
-              stagger: { each: stagger, from: 'start' },
+              duration: activeDuration,
+              stagger: { each: batchStagger, from: 'start' },
               ease: 'power3.out',
               overwrite: 'auto',
               clearProps: 'transform,opacity,visibility,willChange',
@@ -136,7 +142,7 @@ export function DesktopStaggerGroup({
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.25,
+            duration: 0.22,
             ease: 'power2.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,visibility,willChange',
@@ -165,7 +171,7 @@ export function DesktopStaggerGroup({
       }
       mm.revert();
     };
-  }, [isDesktop, replayKey, stagger, duration, yOffset, initialScale, delay, itemSelector]);
+  }, [shouldAnimate, isDesktop, replayKey, stagger, duration, yOffset, initialScale, delay, itemSelector]);
 
   return (
     <div ref={containerRef} className={className} {...rest}>
@@ -177,25 +183,23 @@ export function DesktopStaggerGroup({
 /**
  * DesktopCardHover
  *
- * Pembungkus kartu hybrid khusus desktop (>= 1024px):
- * - Lapisan luar membawa atribut [data-card-reveal] untuk GSAP stagger entrance.
- * - Lapisan dalam memakai Framer Motion whileHover={{ y: -5 }} + pendaran rim glow 1px
- *   mengikuti kursor berwarna aksen tema (--theme-accent / --theme-glow).
- * - Mobile (< 1024px): langsung merender kontainer statis tanpa motion wrapper maupun
- *   event listener mouse, sehingga 0% menyentuh performa HP.
+ * Pembungkus kartu hybrid dengan Tiered Motion:
+ * - Lapisan luar membawa atribut [data-card-reveal] untuk GSAP stagger entrance di Desktop & Tablet/Mobile.
+ * - Desktop ('full', >= 1024px): Framer Motion whileHover={{ y: -4 }} + rim glow 1.5px mengikuti kursor.
+ * - Tablet & Mobile ('lite', < 1024px): Merender div luar statis tanpa motion hover / mouse listener.
  */
 export function DesktopCardHover({
   children,
   className = '',
   innerClassName = '',
-  hoverY = -5,
+  hoverY = -4,
   roundedClass = 'rounded-2xl',
   enableGlow = true,
   enableHover = true,
   enableReveal = true,
   ...rest
 }) {
-  const isDesktop = useDesktopMotion();
+  const { shouldAnimate, isDesktop } = useMotionTier();
   const cardRef = useRef(null);
 
   const handleMouseMove = useCallback(
@@ -210,7 +214,11 @@ export function DesktopCardHover({
 
   if (!isDesktop) {
     return (
-      <div className={cn('h-full w-full', className)} {...rest}>
+      <div
+        data-card-reveal={enableReveal && shouldAnimate ? '' : undefined}
+        className={cn('h-full w-full', className)}
+        {...rest}
+      >
         {children}
       </div>
     );

@@ -91,7 +91,7 @@ export default function NotebookPage() {
   const hasActiveFilters = Boolean(searchQuery.trim()) || dateFilter !== 'all' || (selectedCategory && selectedCategory !== 'all');
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-8">
       {/* Header Section (Hero Glass Banner — SielloMita Anti-Washout Standard) */}
       <MotionContainer delay={0} className="rounded-2xl">
         <div className="glass-card p-4 sm:p-6 rounded-2xl relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">

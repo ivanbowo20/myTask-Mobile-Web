@@ -27,7 +27,7 @@ import NotificationBanner from "@/components/notifikasi/NotificationBanner";
 import { useTasks } from "@/lib/task-context";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "@/lib/use-toast";
-import { useDesktopMotion } from "@/lib/use-desktop-motion";
+import { useMotionTier } from "@/lib/use-desktop-motion";
 import {
   formatTanggal,
   formatTanggalSederhana,
@@ -53,6 +53,7 @@ export default function DashboardPage() {
 
   const { data: session } = useSession();
   const currentUser = session?.user || contextUser;
+  const { shouldAnimate } = useMotionTier();
 
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [isClearCompletedOpen, setIsClearCompletedOpen] = useState(false);
@@ -260,7 +261,7 @@ export default function DashboardPage() {
             </div>
             <div
               suppressHydrationWarning={true}
-              className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--glass-bg)] border border-[var(--glass-border)] px-3.5 py-2 rounded-xl shrink-0 self-start sm:self-auto z-10 backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:border-[var(--glass-border-hover)]"
+              className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--glass-bg)] border border-[var(--glass-border)] px-3.5 py-2 rounded-xl shrink-0 self-start sm:self-auto z-10 transition-colors duration-200 hover:border-[var(--glass-border-hover)]"
             >
               <Calendar className="w-4 h-4 text-[var(--theme-accent,#D97706)]" />
               <span suppressHydrationWarning={true}>
@@ -320,7 +321,7 @@ export default function DashboardPage() {
               {/* Total */}
               <div className="flex items-baseline gap-1.5">
                 <span className="font-heading text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
-                  <NumberTicker value={stats.total} />
+                  <NumberTicker value={stats.total} delay={0.05} />
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">Total</span>
               </div>
@@ -330,7 +331,7 @@ export default function DashboardPage() {
               {/* Hari Ini */}
               <div className="flex items-baseline gap-1.5">
                 <span className="font-heading text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
-                  <NumberTicker value={stats.today} />
+                  <NumberTicker value={stats.today} delay={0.1} />
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">Hari Ini</span>
               </div>
@@ -340,7 +341,7 @@ export default function DashboardPage() {
               {/* Penting */}
               <div className="flex items-baseline gap-1.5">
                 <span className="font-heading text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
-                  <NumberTicker value={stats.important} />
+                  <NumberTicker value={stats.important} delay={0.15} />
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">Penting</span>
               </div>
@@ -350,7 +351,7 @@ export default function DashboardPage() {
               {/* Selesai */}
               <div className="flex items-baseline gap-1.5">
                 <span className="font-heading text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
-                  <NumberTicker value={stats.completed} />
+                  <NumberTicker value={stats.completed} delay={0.2} />
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">Selesai</span>
               </div>
@@ -362,36 +363,42 @@ export default function DashboardPage() {
       {/* Smart Notification Permission & Test Banner */}
       <NotificationBanner dismissible={true} />
 
-      {/* Mobile-First Progress & Unified Focus Agenda (< 1024px) */}
-      <div className="lg:hidden space-y-4">
+      {/* Mobile & Tablet Portrait Progress & Unified Focus Agenda (< 1024px) */}
+      <div className="lg:hidden space-y-4 md:space-y-5">
         {/* Sleek 1-Row Progress Card */}
-        <div className="glass-card p-4 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-[var(--theme-accent,#D97706)]/15 border border-[var(--theme-accent,#D97706)]/30 text-[var(--theme-accent,#D97706)] flex items-center justify-center">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+        <MotionContainer delay={1} className="rounded-2xl">
+          <div className="glass-card p-4 md:p-5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-lg bg-[var(--theme-accent,#D97706)]/15 border border-[var(--theme-accent,#D97706)]/30 text-[var(--theme-accent,#D97706)] flex items-center justify-center">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs md:text-sm font-semibold text-[var(--text-primary)]">
+                  Progress Tugas
+                </span>
               </div>
-              <span className="text-xs font-semibold text-[var(--text-primary)]">
-                Progress Tugas
+              <span className="text-xs md:text-sm font-bold text-[var(--text-secondary)] tabular-nums">
+                <span className="text-[var(--theme-accent,#D97706)]">
+                  <NumberTicker value={stats.completed} delay={0.1} />
+                </span>{" "}
+                dari <NumberTicker value={stats.total} delay={0.14} /> tugas (
+                <NumberTicker value={mobileProgressPercent} suffix="%" delay={0.18} />)
               </span>
             </div>
-            <span className="text-xs font-bold text-[var(--text-secondary)]">
-              <span className="text-[var(--theme-accent,#D97706)]">{stats.completed}</span> dari {stats.total} tugas ({mobileProgressPercent}%)
-            </span>
-          </div>
 
-          {/* Progress Bar Track */}
-          <div className="w-full h-2 rounded-full bg-[var(--glass-border)] overflow-hidden p-0.5">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${mobileProgressPercent}%` }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="h-full rounded-full bg-gradient-to-r from-[var(--theme-accent,#D97706)] to-[#8FB88F]"
-            />
+            {/* GPU-Composited Progress Bar Track (scaleX, zero layout thrashing) */}
+            <div className="w-full h-2 rounded-full bg-[var(--glass-border)] overflow-hidden p-0.5">
+              <motion.div
+                initial={shouldAnimate ? { scaleX: 0 } : false}
+                animate={{ scaleX: mobileProgressPercent / 100 }}
+                transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[var(--theme-accent,#D97706)] to-[#8FB88F] will-change-transform"
+              />
+            </div>
           </div>
-        </div>
+        </MotionContainer>
 
-        {/* Horizontal Quick-Filter Chips */}
+        {/* Horizontal Quick-Filter Chips with Shared layoutId Spring Pill */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {mobileFilterChips.map((chip) => {
             const isActive = mobileFilter === chip.id;
@@ -400,15 +407,26 @@ export default function DashboardPage() {
                 key={chip.id}
                 type="button"
                 onClick={() => setMobileFilter(chip.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 border cursor-pointer active:scale-[0.96] select-none ${
+                className={`relative flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] md:min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 border cursor-pointer active:scale-[0.96] select-none ${
                   isActive
-                    ? "bg-[var(--theme-accent,#D97706)] text-black border-[var(--theme-accent,#D97706)] shadow-sm font-bold"
+                    ? "text-black border-transparent font-bold"
                     : "bg-[var(--glass-bg)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:bg-[var(--glass-bg-hover)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <span>{chip.label}</span>
+                {isActive && (
+                  shouldAnimate ? (
+                    <motion.div
+                      layoutId="dashboard-mobile-filter-pill"
+                      className="absolute inset-0 rounded-xl bg-[var(--theme-accent,#D97706)] shadow-sm pointer-events-none"
+                      transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.85 }}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 rounded-xl bg-[var(--theme-accent,#D97706)] shadow-sm pointer-events-none" />
+                  )
+                )}
+                <span className="relative z-10">{chip.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                  className={`relative z-10 text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                     isActive
                       ? "bg-black/20 text-black"
                       : "bg-[var(--glass-border)] text-[var(--text-muted)]"
@@ -480,7 +498,11 @@ export default function DashboardPage() {
               onAction={mobileFilter === "semua" ? openAddTask : undefined}
             />
           ) : (
-            <div className="space-y-2.5">
+            <DesktopStaggerGroup
+              replayKey={mobileFilter}
+              delay={0.12}
+              className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5"
+            >
               {mobileAgendaTasks.map((task, idx) => (
                 <TaskCard
                   key={task.id}
@@ -493,7 +515,7 @@ export default function DashboardPage() {
                   onDelete={(t) => setTaskToDelete(t)}
                 />
               ))}
-            </div>
+            </DesktopStaggerGroup>
           )}
         </div>
       </div>
@@ -502,7 +524,7 @@ export default function DashboardPage() {
 
       {/* Section: Tenggat Waktu Terdekat (Upcoming Deadlines Carousel / Grid - Desktop Only) */}
       <div className="hidden lg:block">
-        <MotionContainer delay={1} overflowVisible animateEntrance={false} className="rounded-2xl">
+        <MotionContainer delay={1} overflowVisible className="rounded-2xl">
         <div className="glass-panel p-5 sm:p-6 rounded-2xl space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -522,8 +544,8 @@ export default function DashboardPage() {
             </div>
           ) : (
             <DesktopStaggerGroup
-              replayKey={`deadlines-${upcomingDeadlines.map((t) => t.id).join("-")}`}
-              delay={0.05}
+              replayKey={upcomingDeadlines.length > 0 ? "upcoming-filled" : "upcoming-empty"}
+              delay={0.12}
               className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 sm:gap-3 sm:overflow-visible sm:mx-0 sm:px-0 sm:pb-0"
             >
               {upcomingDeadlines.map((task) => {
@@ -539,7 +561,7 @@ export default function DashboardPage() {
                     className="w-[85%] min-w-[85%] flex-shrink-0 snap-center sm:w-auto sm:min-w-0 sm:flex-shrink"
                   >
                     <div
-                      className={`h-full p-3.5 rounded-xl border flex flex-col justify-between gap-3 transition-colors duration-200 glass-card relative overflow-hidden bg-[var(--glass-bg)] ${
+                      className={`h-full p-3.5 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between gap-3 transition-colors duration-200 relative overflow-hidden bg-white/[0.03] [html[data-theme='celestial-sky']_&]:bg-white/65 ${
                         isOverdue
                           ? "border-l-4 border-l-[#E88B8B] hover:border-[var(--glass-border-hover)]"
                           : isToday
@@ -590,7 +612,7 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[var(--glass-border)] relative z-10">
+                      <div className="flex items-center justify-between pt-2 relative z-10">
                         <span suppressHydrationWarning={true} className="text-[10px] text-[var(--text-muted)]">
                           {formatTanggal(task.deadline, activeTimeZone).split(",")[1] || ""}
                         </span>
@@ -614,12 +636,12 @@ export default function DashboardPage() {
       </MotionContainer>
       </div>
 
-      {/* Two Column Section: Tugas Hari Ini & Tugas Terbaru (Wave Lateral Slide) */}
+      {/* Two Column Section: Tugas Hari Ini & Tugas Terbaru (Staggered Cascade) */}
       <div className="hidden lg:grid lg:grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Kolom Kiri: Tugas Hari Ini (Wave Slide from Left) */}
-        <MotionContainer delay={2} overflowVisible animateEntrance={false} className="h-full rounded-2xl">
+        {/* Kolom Kiri: Tugas Hari Ini */}
+        <MotionContainer delay={2} overflowVisible className="h-full rounded-2xl">
           <div className="glass-panel h-full p-5 sm:p-6 rounded-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[var(--theme-accent,#D97706)]" />
                 <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">Tugas Hari Ini</h2>
@@ -647,8 +669,8 @@ export default function DashboardPage() {
               />
             ) : (
               <DesktopStaggerGroup
-                replayKey={`today-${todayTasksList.map((t) => t.id).join("-")}`}
-                delay={0.08}
+                replayKey={todayTasksList.length > 0 ? "today-filled" : "today-empty"}
+                delay={0.18}
                 className="space-y-3"
               >
                 {todayTasksList.map((task, idx) => (
@@ -668,10 +690,10 @@ export default function DashboardPage() {
           </div>
         </MotionContainer>
 
-        {/* Kolom Kanan: Tugas Terbaru (Wave Slide from Right) */}
-        <MotionContainer delay={3} overflowVisible animateEntrance={false} className="h-full rounded-2xl">
+        {/* Kolom Kanan: Tugas Terbaru */}
+        <MotionContainer delay={3} overflowVisible className="h-full rounded-2xl">
           <div className="glass-panel h-full p-5 sm:p-6 rounded-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[var(--theme-accent,#D97706)]" />
                 <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">Tugas Terbaru</h2>
@@ -696,8 +718,8 @@ export default function DashboardPage() {
               />
             ) : (
               <DesktopStaggerGroup
-                replayKey={`recent-${recentTasksList.map((t) => t.id).join("-")}`}
-                delay={0.12}
+                replayKey={recentTasksList.length > 0 ? "recent-filled" : "recent-empty"}
+                delay={0.22}
                 className="space-y-3"
               >
                 {recentTasksList.map((task, idx) => (

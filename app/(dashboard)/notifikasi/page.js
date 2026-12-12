@@ -56,13 +56,12 @@ export default function NotificationsPage() {
       <CollabApprovalBanner />
 
       {/* Section 1: Tenggat Terlewat */}
-      <MotionContainer delay={2} overflowVisible animateEntrance={false} className="rounded-2xl">
+      <MotionContainer delay={2} overflowVisible className="rounded-2xl">
         <section className="p-5 sm:p-6 rounded-2xl glass-panel shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E88B8B] opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#E88B8B]" />
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E88B8B]" />
               </span>
               <h2 className="text-sm sm:text-base font-bold text-[#E88B8B] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" />
@@ -98,7 +97,7 @@ export default function NotificationsPage() {
       </MotionContainer>
 
       {/* Section 2: Tenggat Hari Ini */}
-      <MotionContainer delay={3} overflowVisible animateEntrance={false} className="rounded-2xl">
+      <MotionContainer delay={3} overflowVisible className="rounded-2xl">
         <section className="p-5 sm:p-6 rounded-2xl glass-panel shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -137,7 +136,7 @@ export default function NotificationsPage() {
       </MotionContainer>
 
       {/* Section 3: Tenggat Mendatang */}
-      <MotionContainer delay={4} overflowVisible animateEntrance={false} className="rounded-2xl">
+      <MotionContainer delay={4} overflowVisible className="rounded-2xl">
         <section className="p-5 sm:p-6 rounded-2xl glass-panel shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">

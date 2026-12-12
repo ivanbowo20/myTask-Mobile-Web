@@ -19,8 +19,9 @@ import {
 } from "lucide-react";
 import { PencilSimple, Trash } from "@phosphor-icons/react";
 import { DEFAULT_CATEGORY_ICON } from "@/lib/constants";
-import { useDesktopMotion } from "@/lib/use-desktop-motion";
+import { useMotionTier } from "@/lib/use-desktop-motion";
 import { DesktopCardHover } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 
 const ICON_MAP = {
   GraduationCap,
@@ -46,7 +47,7 @@ export default function CategoryCard({
   onDelete,
 }) {
   const { nama, warna, icon } = kategori;
-  const isDesktop = useDesktopMotion();
+  const { shouldAnimate, isDesktop } = useMotionTier();
   const progressPercent = Math.min(jumlahTugas * 10, 100);
 
   const IconComponent =
@@ -109,27 +110,31 @@ export default function CategoryCard({
             {nama}
           </h3>
           <p className="text-[11px] sm:text-xs text-zinc-300 [html[data-theme='celestial-sky']_&]:text-slate-600 font-medium tabular-nums">
-            {jumlahTugas} tugas
+            <NumberTicker value={jumlahTugas} /> tugas
           </p>
         </div>
 
-        {/* Progress Bar (Animated on Desktop only, static on Mobile) */}
+        {/* GPU-Composited Progress Bar (scaleX, smooth morph without reset) */}
         <div className="relative z-10 w-full h-1.5 rounded-full bg-white/[0.06] [html[data-theme='celestial-sky']_&]:bg-slate-200/80 overflow-hidden">
-          {isDesktop ? (
+          {shouldAnimate ? (
             <motion.div
-              className="h-full rounded-full"
+              className="h-full w-full origin-left rounded-full will-change-transform"
               style={{ backgroundColor: warna }}
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPercent}%` }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: progressPercent / 100 }}
               transition={{
-                duration: 0.35,
-                ease: [0.23, 1, 0.32, 1],
+                duration: isDesktop ? 0.55 : 0.4,
+                delay: 0.12,
+                ease: [0.16, 1, 0.3, 1],
               }}
             />
           ) : (
             <div
-              className="h-full rounded-full"
-              style={{ backgroundColor: warna, width: `${progressPercent}%` }}
+              className="h-full w-full origin-left rounded-full"
+              style={{
+                backgroundColor: warna,
+                transform: `scaleX(${progressPercent / 100})`,
+              }}
             />
           )}
         </div>

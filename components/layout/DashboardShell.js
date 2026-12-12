@@ -1,6 +1,9 @@
 'use client';
 
-import React, { Component, Suspense, useState, useEffect } from "react";
+import React, { Component, Suspense, useState, useEffect, useContext } from "react";
+import { usePathname } from "next/navigation";
+import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import BottomNav from "@/components/layout/BottomNav";
@@ -17,6 +20,36 @@ import PwaInstallPrompt from "@/components/pwa/PwaInstallPrompt";
 import NotebookWhatsNewModal from "@/components/notebook/NotebookWhatsNewModal";
 import { useTasks } from "@/lib/task-context";
 import { useNotebooks } from "@/lib/notebook-context";
+import { useMotionTier } from "@/lib/use-desktop-motion";
+
+const PAGE_EASE = [0.16, 1, 0.3, 1];
+
+/**
+ * Menjaga subtree halaman lama tetap utuh selama animasi keluar AnimatePresence
+ * ketika Next.js App Router berpindah route.
+ */
+function FrozenRouter({ children }) {
+  const context = useContext(LayoutRouterContext);
+  const isPresent = useIsPresent();
+  const [frozenContext, setFrozenContext] = useState(context);
+
+  useEffect(() => {
+    if (isPresent && context !== frozenContext) {
+      setFrozenContext(context);
+    }
+  }, [isPresent, context, frozenContext]);
+
+  if (!LayoutRouterContext) {
+    return children;
+  }
+
+  const activeContext = isPresent ? context : frozenContext;
+  return (
+    <LayoutRouterContext.Provider value={activeContext}>
+      {children}
+    </LayoutRouterContext.Provider>
+  );
+}
 
 /**
  * Error boundary ringan untuk melindungi aplikasi dari kegagalan render modal
@@ -45,6 +78,8 @@ class SafeModalBoundary extends Component {
 }
 
 export default function DashboardShell({ children }) {
+  const pathname = usePathname();
+  const { shouldAnimate, isDesktop } = useMotionTier();
   const {
     tasks,
     categories,
@@ -138,8 +173,30 @@ export default function DashboardShell({ children }) {
 
         {/* Main Workspace Content (Compact Apple Rail Margin lg:ml-16 membebaskan 192px kanvas pemandangan) */}
         <main className="flex-1 lg:ml-16 min-w-0 p-4 sm:p-6 lg:p-8 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 overflow-y-auto transition-[margin] duration-300">
-          <div className="max-w-6xl mx-auto space-y-8">
-            {children}
+          <div className="max-w-6xl mx-auto">
+            {shouldAnimate ? (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={pathname}
+                  initial={{ opacity: 0, y: isDesktop ? 10 : 6 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: isDesktop ? 0.22 : 0.18, ease: PAGE_EASE },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: isDesktop ? -6 : -4,
+                    transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
+                  }}
+                  className="w-full"
+                >
+                  <FrozenRouter>{children}</FrozenRouter>
+                </motion.div>
+              </AnimatePresence>
+            ) : (
+              <div className="w-full">{children}</div>
+            )}
           </div>
         </main>
       </div>

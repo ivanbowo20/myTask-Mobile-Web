@@ -562,11 +562,11 @@ const TaskCard = memo(function TaskCard({
                     </span>
                   </div>
 
-                  {/* Mini Progress Bar Line */}
+                  {/* Mini Progress Bar Line (GPU scaleX) */}
                   <div className="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--theme-accent,#D97706)] transition-all duration-300 rounded-full"
-                      style={{ width: `${subtaskPercent}%` }}
+                      className="h-full w-full origin-left bg-[var(--theme-accent,#D97706)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full will-change-transform"
+                      style={{ transform: `scaleX(${subtaskPercent / 100})` }}
                     />
                   </div>
 
@@ -770,11 +770,11 @@ const TaskCard = memo(function TaskCard({
                 />
               </button>
 
-              {/* Mini Progress Bar Track */}
+              {/* Mini Progress Bar Track (GPU scaleX) */}
               <div className="w-24 sm:w-32 h-1.5 rounded-full bg-white/[0.08] overflow-hidden shrink-0">
                 <div
-                  className="h-full bg-[var(--theme-accent,#D97706)] transition-all duration-300 rounded-full"
-                  style={{ width: `${subtaskPercent}%` }}
+                  className="h-full w-full origin-left bg-[var(--theme-accent,#D97706)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full will-change-transform"
+                  style={{ transform: `scaleX(${subtaskPercent / 100})` }}
                 />
               </div>
             </div>

@@ -16,7 +16,6 @@ import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
-import { useDesktopMotion } from "@/lib/use-desktop-motion";
 import CustomSelect from "@/components/ui/CustomSelect";
 import TaskScopeSwitcher from "@/components/tugas/TaskScopeSwitcher";
 import CollabApprovalBanner from "@/components/tugas/CollabApprovalBanner";
@@ -48,7 +47,6 @@ function AllTasksContent() {
   const [direction, setDirection] = useState(0);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [isClearCompletedOpen, setIsClearCompletedOpen] = useState(false);
-  const isDesktop = useDesktopMotion();
   const shouldReduceMotion = useReducedMotion();
 
   const ITEMS_PER_PAGE = 6;
@@ -152,7 +150,7 @@ function AllTasksContent() {
       {/* Status Filter Tabs with Arc UI Sliding Pill */}
       <MotionContainer delay={1} className="rounded-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] backdrop-blur-md overflow-x-auto scrollbar-none w-full sm:w-fit shadow-sm">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] overflow-x-auto scrollbar-none w-full sm:w-fit shadow-sm">
           {[
             { id: "pending", label: "Belum Selesai", count: tasks.filter((t) => !t.selesai).length },
             { id: "important", label: "Penting", count: tasks.filter((t) => t.prioritas && !t.selesai).length },

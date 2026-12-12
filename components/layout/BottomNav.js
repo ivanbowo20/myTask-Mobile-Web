@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   SquaresFour,
   CheckSquareOffset,
@@ -12,9 +13,11 @@ import {
 import { cn } from '@/lib/utils';
 import { useTasks } from '@/lib/task-context';
 import { useNotebooks } from '@/lib/notebook-context';
+import { useMotionTier } from '@/lib/use-desktop-motion';
 
 export default function BottomNav({ onOpenAddTask }) {
   const pathname = usePathname();
+  const { shouldAnimate } = useMotionTier();
 
   let taskContext = null;
   try {
@@ -84,11 +87,19 @@ export default function BottomNav({ onOpenAddTask }) {
             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
         )}
       >
-        {/* Active background pill */}
+        {/* Active background pill (shared layoutId spring slide) */}
         {active && (
-          <div
-            className="absolute inset-1 rounded-xl bg-[var(--theme-glow-subtle,rgba(217,119,6,0.12))] border border-[var(--theme-accent,#D97706)]/25 pointer-events-none"
-          />
+          shouldAnimate ? (
+            <motion.div
+              layoutId="bottomnav-active-pill"
+              className="absolute inset-1 rounded-xl bg-[var(--theme-glow-subtle,rgba(217,119,6,0.12))] border border-[var(--theme-accent,#D97706)]/25 pointer-events-none"
+              transition={{ type: 'spring', stiffness: 380, damping: 30, mass: 0.85 }}
+            />
+          ) : (
+            <div
+              className="absolute inset-1 rounded-xl bg-[var(--theme-glow-subtle,rgba(217,119,6,0.12))] border border-[var(--theme-accent,#D97706)]/25 pointer-events-none"
+            />
+          )
         )}
 
         {/* Icon & Label */}

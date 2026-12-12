@@ -3,7 +3,7 @@
 import { useRef, useEffect, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useDesktopMotion } from '@/lib/use-desktop-motion';
+import { useMotionTier } from '@/lib/use-desktop-motion';
 import { cn } from '@/lib/utils';
 
 if (typeof window !== 'undefined') {
@@ -13,61 +13,66 @@ if (typeof window !== 'undefined') {
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-const DESKTOP_MEDIA_QUERY =
-  '(min-width: 1024px) and (prefers-reduced-motion: no-preference)';
+const MOTION_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 
 /**
  * MotionContainer
  *
- * Pembungkus section/panel khusus desktop (>= 1024px) berbasis GSAP:
- * - Desktop: Fade-in (opacity 0->1) + naik lembut (y 18->0) + scale tipis (0.97->1),
- *   durasi 0.35s, jeda bertahap 55ms, plus ScrollTrigger once untuk elemen di bawah fold.
- * - Mobile (< 1024px) / prefers-reduced-motion: 100% kontainer <div> statis murni tanpa
- *   animasi geser maupun beban CPU/GPU.
+ * Pembungkus section/panel berbasis GSAP dengan Tiered Motion:
+ * - Desktop ('full', >= 1024px): Fade-in (opacity 0->1) + slide up (y 16->0) + scale (0.98->1),
+ *   stagger 80ms per level delay, plus ScrollTrigger once untuk elemen di bawah fold.
+ * - Tablet & Mobile ('lite', < 1024px): Fade-in + slide tipis (y 10->0) GPU-only tanpa scale/ambient gradient.
+ * - Reduced Motion ('none'): Kontainer <div> statis murni tanpa animasi.
  */
 export default function MotionContainer({
   children,
   delay = 0,
-  duration = 0.35,
+  duration = 0.38,
   className = '',
   gradient = true,
-  yOffset = 18,
-  initialScale = 0.97,
+  yOffset = 16,
+  initialScale = 0.98,
   overflowVisible = false,
   animateEntrance = true,
   ...props
 }) {
-  const isDesktop = useDesktopMotion();
+  const { shouldAnimate, isDesktop } = useMotionTier();
   const containerRef = useRef(null);
   const isOverflowVisible = overflowVisible || className.includes('overflow-visible');
 
   useIsomorphicLayoutEffect(() => {
     const el = containerRef.current;
-    if (!el || !isDesktop || !animateEntrance) return undefined;
+    if (!el || !shouldAnimate || !animateEntrance) return undefined;
 
     let safetyTimer = null;
     let rafId = null;
     const mm = gsap.matchMedia();
 
-    mm.add(DESKTOP_MEDIA_QUERY, () => {
+    const activeY = isDesktop ? yOffset : Math.min(yOffset, 10);
+    const activeScale = isDesktop ? initialScale : 1;
+    const activeDuration = isDesktop ? duration : Math.min(duration, 0.28);
+    const stepDelay = isDesktop ? 0.08 : 0.055;
+    const maxDelay = isDesktop ? 0.36 : 0.2;
+
+    mm.add(MOTION_MEDIA_QUERY, () => {
       const rect = el.getBoundingClientRect();
       const viewportH = window.innerHeight || 900;
-      const computedDelay = Math.min(Math.max(delay, 0) * 0.055, 0.28);
+      const computedDelay = Math.min(Math.max(delay, 0) * stepDelay, maxDelay);
 
       if (rect.bottom > 0 && rect.top < viewportH * 0.96) {
         gsap.fromTo(
           el,
           {
             autoAlpha: 0,
-            y: yOffset,
-            scale: initialScale,
+            y: activeY,
+            scale: activeScale,
             willChange: 'transform, opacity',
           },
           {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration,
+            duration: activeDuration,
             delay: computedDelay,
             ease: 'power3.out',
             overwrite: 'auto',
@@ -77,8 +82,8 @@ export default function MotionContainer({
       } else if (rect.top >= viewportH * 0.96) {
         gsap.set(el, {
           autoAlpha: 0,
-          y: yOffset,
-          scale: initialScale,
+          y: activeY,
+          scale: activeScale,
         });
 
         ScrollTrigger.create({
@@ -90,7 +95,7 @@ export default function MotionContainer({
               autoAlpha: 1,
               y: 0,
               scale: 1,
-              duration,
+              duration: activeDuration,
               ease: 'power3.out',
               overwrite: 'auto',
               clearProps: 'transform,opacity,visibility,willChange',
@@ -112,7 +117,7 @@ export default function MotionContainer({
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.25,
+            duration: 0.22,
             ease: 'power2.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,visibility,willChange',
@@ -141,7 +146,7 @@ export default function MotionContainer({
       }
       mm.revert();
     };
-  }, [isDesktop, animateEntrance, delay, duration, yOffset, initialScale]);
+  }, [shouldAnimate, isDesktop, animateEntrance, delay, duration, yOffset, initialScale]);
 
   return (
     <div

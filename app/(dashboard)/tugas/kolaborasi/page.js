@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
 import { Search, Share2 } from "lucide-react";
 import { UsersThree, Broadcast } from "@phosphor-icons/react";
 import TaskCard from "@/components/tugas/TaskCard";
@@ -14,6 +15,7 @@ import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
 import DashboardSkeleton from "@/components/ui/DashboardSkeleton";
 import { useTasks } from "@/lib/task-context";
+import { useMotionTier } from "@/lib/use-desktop-motion";
 import { getKategoriById, cn } from "@/lib/utils";
 
 function CollaborationContent() {
@@ -36,6 +38,7 @@ function CollaborationContent() {
   const [statusFilter, setStatusFilter] = useState("all"); // all | pending | completed
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [showSharePicker, setShowSharePicker] = useState(false);
+  const { shouldAnimate } = useMotionTier();
 
   const sharedTasks = useMemo(() => tasks.filter((t) => Boolean(t.isShared)), [tasks]);
   const shareableOwnTasks = useMemo(
@@ -128,21 +131,35 @@ function CollaborationContent() {
                 { id: "all", label: "Semua" },
                 { id: "pending", label: "Aktif" },
                 { id: "completed", label: "Selesai" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.id)}
-                  className={cn(
-                    "min-h-[38px] flex-1 sm:flex-initial px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
-                    statusFilter === tab.id
-                      ? "bg-[var(--glass-border)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ].map((tab) => {
+                const isActive = statusFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setStatusFilter(tab.id)}
+                    className={cn(
+                      "relative min-h-[38px] flex-1 sm:flex-initial px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none active:scale-[0.97]",
+                      isActive
+                        ? "text-[var(--text-primary)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    )}
+                  >
+                    {isActive && (
+                      shouldAnimate ? (
+                        <motion.div
+                          layoutId="collab-status-filter-pill"
+                          className="absolute inset-0 rounded-lg bg-[var(--glass-border)] shadow-sm pointer-events-none"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 rounded-lg bg-[var(--glass-border)] shadow-sm pointer-events-none" />
+                      )
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {shareableOwnTasks.length > 0 && (
@@ -221,7 +238,7 @@ function CollaborationContent() {
         />
       ) : (
         <DesktopStaggerGroup
-          replayKey={`collab-${filteredTasks.length}-${statusFilter}`}
+          replayKey={`collab-${statusFilter}-${search}`}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {filteredTasks.map((task, idx) => {

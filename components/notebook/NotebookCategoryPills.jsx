@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   SquaresFour,
   Plus,
@@ -8,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { useNotebooks } from '@/lib/notebook-context';
+import { useMotionTier } from '@/lib/use-desktop-motion';
 import AddNotebookCategoryModal from './AddNotebookCategoryModal';
 
 export default function NotebookCategoryPills({ className }) {
@@ -17,6 +19,7 @@ export default function NotebookCategoryPills({ className }) {
     setSelectedCategory,
     stats,
   } = useNotebooks();
+  const { shouldAnimate } = useMotionTier();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -41,17 +44,28 @@ export default function NotebookCategoryPills({ className }) {
             type="button"
             onClick={() => setSelectedCategory('all')}
             className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-all active:scale-[0.96]',
+              'relative inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-colors active:scale-[0.96]',
               selectedCategory === 'all'
-                ? 'bg-white/[0.18] text-white border border-white/30 font-semibold shadow-sm [html[data-theme="celestial-sky"]_&]:bg-sky-100 [html[data-theme="celestial-sky"]_&]:text-sky-900 [html[data-theme="celestial-sky"]_&]:border-sky-300'
-                : 'glass-card bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.12] text-zinc-300 [html[data-theme="celestial-sky"]_&]:bg-white/90 [html[data-theme="celestial-sky"]_&]:text-slate-800 [html[data-theme="celestial-sky"]_&]:border-sky-200'
+                ? 'text-white [html[data-theme="celestial-sky"]_&]:text-sky-900 font-semibold'
+                : 'bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.12] text-zinc-300 [html[data-theme="celestial-sky"]_&]:bg-white/90 [html[data-theme="celestial-sky"]_&]:text-slate-800 [html[data-theme="celestial-sky"]_&]:border-sky-200'
             )}
           >
+            {selectedCategory === 'all' && (
+              shouldAnimate ? (
+                <motion.div
+                  layoutId="notebook-mobile-cat-pill"
+                  className="absolute inset-0 rounded-xl bg-white/[0.18] border border-white/30 shadow-sm [html[data-theme='celestial-sky']_&]:bg-sky-100 [html[data-theme='celestial-sky']_&]:border-sky-300 pointer-events-none"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              ) : (
+                <div className="absolute inset-0 rounded-xl bg-white/[0.18] border border-white/30 shadow-sm [html[data-theme='celestial-sky']_&]:bg-sky-100 [html[data-theme='celestial-sky']_&]:border-sky-300 pointer-events-none" />
+              )
+            )}
             <SquaresFour
               weight={selectedCategory === 'all' ? 'fill' : 'regular'}
-              className="w-3.5 h-3.5"
+              className="relative z-10 w-3.5 h-3.5"
             />
-            <span>Semua ({stats.total})</span>
+            <span className="relative z-10">Semua ({stats.total})</span>
           </button>
 
           {/* Dynamic Category Pills */}
@@ -64,18 +78,29 @@ export default function NotebookCategoryPills({ className }) {
                 type="button"
                 onClick={() => setSelectedCategory(cat.name)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-all active:scale-[0.96]',
+                  'relative inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-colors active:scale-[0.96]',
                   isSelected
-                    ? 'bg-white/[0.18] text-white border border-white/30 font-semibold shadow-sm [html[data-theme="celestial-sky"]_&]:bg-sky-100 [html[data-theme="celestial-sky"]_&]:text-sky-900 [html[data-theme="celestial-sky"]_&]:border-sky-300'
-                    : 'glass-card bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.10] text-zinc-300 [html[data-theme="celestial-sky"]_&]:bg-white/90 [html[data-theme="celestial-sky"]_&]:text-slate-700 [html[data-theme="celestial-sky"]_&]:border-sky-200'
+                    ? 'text-white [html[data-theme="celestial-sky"]_&]:text-sky-900 font-semibold'
+                    : 'bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.10] text-zinc-300 [html[data-theme="celestial-sky"]_&]:bg-white/90 [html[data-theme="celestial-sky"]_&]:text-slate-700 [html[data-theme="celestial-sky"]_&]:border-sky-200'
                 )}
               >
+                {isSelected && (
+                  shouldAnimate ? (
+                    <motion.div
+                      layoutId="notebook-mobile-cat-pill"
+                      className="absolute inset-0 rounded-xl bg-white/[0.18] border border-white/30 shadow-sm [html[data-theme='celestial-sky']_&]:bg-sky-100 [html[data-theme='celestial-sky']_&]:border-sky-300 pointer-events-none"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 rounded-xl bg-white/[0.18] border border-white/30 shadow-sm [html[data-theme='celestial-sky']_&]:bg-sky-100 [html[data-theme='celestial-sky']_&]:border-sky-300 pointer-events-none" />
+                  )
+                )}
                 <span
-                  className="w-2 h-2 rounded-full shrink-0 shadow-sm"
+                  className="relative z-10 w-2 h-2 rounded-full shrink-0 shadow-sm"
                   style={{ backgroundColor: cat.color || '#0284C7' }}
                 />
-                <span className="truncate max-w-[120px]">{cat.name}</span>
-                <span className="text-[10px] font-mono opacity-75">
+                <span className="relative z-10 truncate max-w-[120px]">{cat.name}</span>
+                <span className="relative z-10 text-[10px] font-mono opacity-75">
                   ({cat.count})
                 </span>
               </button>
@@ -88,13 +113,24 @@ export default function NotebookCategoryPills({ className }) {
               type="button"
               onClick={() => setSelectedCategory('_uncategorized')}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-all active:scale-[0.96]',
+                'relative inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium shrink-0 cursor-pointer transition-colors active:scale-[0.96]',
                 selectedCategory === '_uncategorized'
-                  ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40 font-semibold shadow-sm'
-                  : 'glass-card bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.10] text-zinc-400'
+                  ? 'text-amber-200 font-semibold'
+                  : 'bg-[var(--glass-bg,rgba(22,17,14,0.85))] border border-white/[0.10] text-zinc-400'
               )}
             >
-              <span>Tanpa Kategori ({stats.uncategorized})</span>
+              {selectedCategory === '_uncategorized' && (
+                shouldAnimate ? (
+                  <motion.div
+                    layoutId="notebook-mobile-cat-pill"
+                    className="absolute inset-0 rounded-xl bg-amber-500/25 border border-amber-500/40 shadow-sm pointer-events-none"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                ) : (
+                  <div className="absolute inset-0 rounded-xl bg-amber-500/25 border border-amber-500/40 shadow-sm pointer-events-none" />
+                )
+              )}
+              <span className="relative z-10">Tanpa Kategori ({stats.uncategorized})</span>
             </button>
           )}
         </div>
