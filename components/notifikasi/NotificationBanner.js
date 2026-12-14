@@ -183,9 +183,8 @@ export default function NotificationBanner({ dismissible = false, className = ""
               <CheckCircle2 className="w-4 h-4 text-[#8FB88F]" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-semibold text-[#FAFAFA] flex items-center gap-1.5">
-                <span>Pengingat Tugas Aktif</span>
-                <span className="inline-block w-2 h-2 rounded-full bg-[#8FB88F] animate-pulse" />
+              <p className="text-xs sm:text-sm font-semibold text-[#FAFAFA]">
+                Pengingat Tugas Aktif
               </p>
               <p className="text-[11px] sm:text-xs text-zinc-300 truncate">
                 Perangkat ini siap menerima notifikasi saat tugas mendekati deadline.

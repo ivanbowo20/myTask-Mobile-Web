@@ -17,10 +17,12 @@ import EditNotebookModal from "@/components/notebook/EditNotebookModal";
 import NotebookPreviewModal from "@/components/notebook/NotebookPreviewModal";
 import TopProgressBar from "@/components/ui/TopProgressBar";
 import PwaInstallPrompt from "@/components/pwa/PwaInstallPrompt";
-import NotebookWhatsNewModal from "@/components/notebook/NotebookWhatsNewModal";
+import WhatsNewModal from "@/components/layout/WhatsNewModal";
 import { useTasks } from "@/lib/task-context";
 import { useNotebooks } from "@/lib/notebook-context";
+import { useTheme } from "@/lib/theme-context";
 import { useMotionTier } from "@/lib/use-desktop-motion";
+import { WHATS_NEW_STORAGE_KEY, OPEN_WHATS_NEW_EVENT } from "@/lib/app-meta";
 
 const PAGE_EASE = [0.16, 1, 0.3, 1];
 
@@ -80,6 +82,7 @@ class SafeModalBoundary extends Component {
 export default function DashboardShell({ children }) {
   const pathname = usePathname();
   const { shouldAnimate, isFullMotion } = useMotionTier();
+  const { openThemeModal } = useTheme();
   const {
     tasks,
     categories,
@@ -123,23 +126,52 @@ export default function DashboardShell({ children }) {
   const openEditNotebook = notebookContext?.openEditNotebook;
   const notebookTotal = notebookContext?.stats?.total || 0;
 
-  // Mount pengumuman fitur hanya jika belum pernah dilihat sebelumnya
-  const [showWhatsNew, setShowWhatsNew] = useState(false);
+  // Mount pengumuman pembaruan v1.5.0 hanya 1x per browser, plus dukungan buka ulang dari Pengaturan
+  const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
   const [isSidebarPinned, setIsSidebarPinned] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    let timerId = null;
     try {
-      const seen = localStorage.getItem("mytask_whatsnew_v1_3_seen");
+      const seen = localStorage.getItem(WHATS_NEW_STORAGE_KEY);
       if (seen !== "true") {
-        setShowWhatsNew(true);
+        timerId = setTimeout(() => {
+          try {
+            localStorage.setItem(WHATS_NEW_STORAGE_KEY, "true");
+          } catch (_) {}
+          setIsWhatsNewOpen(true);
+        }, 900);
       }
       const savedPin = localStorage.getItem("mytask_sidebar_pinned");
       if (savedPin === "true") {
         setIsSidebarPinned(true);
       }
     } catch (_) {}
+
+    const handleManualOpen = () => {
+      setIsWhatsNewOpen(true);
+    };
+
+    window.addEventListener(OPEN_WHATS_NEW_EVENT, handleManualOpen);
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      window.removeEventListener(OPEN_WHATS_NEW_EVENT, handleManualOpen);
+    };
   }, []);
+
+  const handleCloseWhatsNew = useCallback(() => {
+    try {
+      localStorage.setItem(WHATS_NEW_STORAGE_KEY, "true");
+    } catch (_) {}
+    setIsWhatsNewOpen(false);
+  }, []);
+
+  const handleOpenThemeFromWhatsNew = useCallback(() => {
+    handleCloseWhatsNew();
+    openThemeModal();
+  }, [handleCloseWhatsNew, openThemeModal]);
 
   const handleToggleSidebarPin = useCallback(() => {
     setIsSidebarPinned((prev) => {
@@ -315,8 +347,12 @@ export default function DashboardShell({ children }) {
           />
         )}
 
-        {/* One-Time Feature Announcement Modal (v1.3.0 Notebook) */}
-        {showWhatsNew && <NotebookWhatsNewModal />}
+        {/* One-Time Release Highlight Modal (v1.5.0) */}
+        <WhatsNewModal
+          isOpen={isWhatsNewOpen}
+          onClose={handleCloseWhatsNew}
+          onOpenThemePicker={handleOpenThemeFromWhatsNew}
+        />
       </SafeModalBoundary>
 
       {/* Floating In-App PWA Install Prompt (Android & iOS) */}

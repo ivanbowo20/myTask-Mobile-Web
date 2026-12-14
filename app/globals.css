@@ -1002,8 +1002,6 @@ html[data-theme="winter-frost"] .specular-button .specular-button__label,
 html[data-theme="winter-frost"] .specular-button span,
 html[data-theme="winter-frost"] .specular-button svg {
   color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
-  fill: none !important;
 }
 
 html[data-theme="celestial-sky"] .specular-button .specular-button__light,
@@ -1499,8 +1497,6 @@ html[data-theme="christmas-square"] .specular-button .specular-button__label,
 html[data-theme="christmas-square"] .specular-button span,
 html[data-theme="christmas-square"] .specular-button svg {
   color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
-  fill: none !important;
 }
 
 html[data-theme="christmas-square"] nav[aria-label="Navigasi bawah mobile"] a {

@@ -10,7 +10,7 @@ import {
   Calendar,
   Mail,
 } from "lucide-react";
-import { Palette, GearSix } from "@phosphor-icons/react";
+import { Palette, GearSix, ArrowUpRight } from "@phosphor-icons/react";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import MotionContainer from "@/components/ui/MotionContainer";
@@ -19,6 +19,12 @@ import { useToast } from "@/lib/use-toast";
 import { useTheme } from "@/lib/theme-context";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useTasks } from "@/lib/task-context";
+import {
+  APP_NAME,
+  APP_VERSION,
+  APP_RELEASE_SUMMARY,
+  triggerOpenWhatsNew,
+} from "@/lib/app-meta";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -118,14 +124,9 @@ export default function SettingsPage() {
         {/* Card 2: Tema & Tampilan */}
         <DesktopCardHover roundedClass="rounded-2xl">
           <section className="glass-panel p-5 sm:p-6 rounded-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
-              <div className="flex items-center gap-2">
-                <Palette weight="fill" className="w-4 h-4 text-[var(--text-secondary)]" />
-                <h2 className="font-heading text-sm font-bold text-[var(--text-primary)]">Tema & Tampilan</h2>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--theme-accent,#D97706)]/15 text-[var(--theme-accent,#D97706)] border border-[var(--theme-accent,#D97706)]/30">
-                PRO
-              </span>
+            <div className="flex items-center gap-2 pb-3 border-b border-[var(--glass-border)]">
+              <Palette weight="fill" className="w-4 h-4 text-[var(--text-secondary)]" />
+              <h2 className="font-heading text-sm font-bold text-[var(--text-primary)]">Tema & Tampilan</h2>
             </div>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -170,24 +171,38 @@ export default function SettingsPage() {
         {/* Card 3: Informasi Aplikasi */}
         <DesktopCardHover roundedClass="rounded-2xl">
           <section className="glass-panel p-5 sm:p-6 rounded-2xl space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-[var(--glass-border)]">
-              <Info className="w-4 h-4 text-[var(--text-secondary)]" />
-              <h2 className="font-heading text-sm font-bold text-[var(--text-primary)]">Informasi Aplikasi</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--glass-border)]">
+              <div className="flex items-center gap-2">
+                <Info className="w-4 h-4 text-[var(--text-secondary)]" />
+                <h2 className="font-heading text-sm font-bold text-[var(--text-primary)]">Informasi Aplikasi</h2>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={triggerOpenWhatsNew}
+                className="min-h-[44px]"
+              >
+                <span>Lihat Catatan Rilis</span>
+                <ArrowUpRight weight="bold" className="w-3.5 h-3.5" />
+              </Button>
             </div>
 
             <div className="divide-y divide-[var(--glass-border)] text-xs">
               <div className="py-3 flex items-center justify-between">
                 <span className="text-[var(--text-secondary)]">Nama Aplikasi</span>
-                <span className="font-semibold text-[var(--text-primary)]">MyTask</span>
+                <span className="font-semibold text-[var(--text-primary)]">{APP_NAME}</span>
               </div>
               <div className="py-3 flex items-center justify-between">
                 <span className="text-[var(--text-secondary)]">Versi Aplikasi</span>
-                <span className="font-mono font-semibold text-[var(--text-primary)]">v1.3.0</span>
+                <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+                  {APP_VERSION}
+                </span>
               </div>
-              <div className="py-3 flex items-start sm:items-center justify-between gap-4">
+              <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4">
                 <span className="text-[var(--text-secondary)] shrink-0">Catatan Rilis</span>
-                <span className="font-medium text-[var(--text-primary)] text-right">
-                  Fitur Baru Catatan Materi (Notebook), Pembaruan Tema Celestial Sky &amp; Aurora
+                <span className="font-medium text-[var(--text-primary)] sm:text-right leading-relaxed">
+                  {APP_RELEASE_SUMMARY}
                 </span>
               </div>
             </div>
@@ -196,7 +211,7 @@ export default function SettingsPage() {
 
         {/* Card 4: Zona Bahaya & Logout */}
         <DesktopCardHover roundedClass="rounded-2xl">
-          <section className="glass-panel p-5 sm:p-6 rounded-2xl border-l-4 border-l-[#E88B8B] space-y-4">
+          <section className="glass-panel p-5 sm:p-6 rounded-2xl border border-[#E88B8B]/30 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-[var(--glass-border)]">
               <ShieldAlert className="w-4 h-4 text-[#E88B8B]" />
               <h2 className="font-heading text-sm font-bold text-[#E88B8B]">Zona Bahaya</h2>

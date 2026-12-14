@@ -86,7 +86,7 @@ export default function NotifDropdown({
       >
         <Bell className="w-5 h-5" />
         {totalNotif > 0 && (
-          <span className="absolute top-2 right-2 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-[#E88B8B] text-[#0A0A0A] animate-pulse">
+          <span className="absolute top-2 right-2 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold tabular-nums rounded-full bg-[#E88B8B] text-[#0A0A0A]">
             {totalNotif > 99 ? "99+" : totalNotif}
           </span>
         )}

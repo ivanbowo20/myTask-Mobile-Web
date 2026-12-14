@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Search, Share2 } from "lucide-react";
-import { UsersThree, Broadcast } from "@phosphor-icons/react";
+import { UsersThree } from "@phosphor-icons/react";
 import TaskCard from "@/components/tugas/TaskCard";
 import TaskScopeSwitcher from "@/components/tugas/TaskScopeSwitcher";
 import CollabApprovalBanner from "@/components/tugas/CollabApprovalBanner";
@@ -88,16 +88,8 @@ function CollaborationContent() {
               <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                 · <NumberTicker value={sharedTasks.length} delay={0.08} /> aktif
               </span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border",
-                  isRealtimeConnected
-                    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
-                    : "bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-secondary)]"
-                )}
-              >
-                <Broadcast weight="fill" className="w-3 h-3" />
-                <span>{isRealtimeConnected ? "Live Sync Aktif" : "Sinkronisasi Adaptif"}</span>
+              <span className="text-xs text-[var(--text-muted)]">
+                · {isRealtimeConnected ? "Sinkronisasi real-time" : "Sinkronisasi adaptif"}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">

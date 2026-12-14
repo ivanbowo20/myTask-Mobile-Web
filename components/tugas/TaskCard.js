@@ -856,14 +856,14 @@ const TaskCard = memo(function TaskCard({
             {/* Status Pills: Terlewat / Hari Ini / Selesai */}
             {!task.selesai && status === "terlewat" && (
               <span suppressHydrationWarning={true} className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E88B8B]/15 text-[#E88B8B] border border-[#E88B8B]/30 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E88B8B] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E88B8B]" />
                 Terlewat ({sisaWaktu})
               </span>
             )}
 
             {!task.selesai && status === "hari-ini" && (
               <span suppressHydrationWarning={true} className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--theme-accent,#D97706)]/15 text-[var(--theme-accent,#D97706)] border border-[var(--theme-accent,#D97706)]/30 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent,#D97706)] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent,#D97706)]" />
                 Hari Ini ({sisaWaktu})
               </span>
             )}

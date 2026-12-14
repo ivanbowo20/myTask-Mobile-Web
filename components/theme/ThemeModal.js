@@ -162,17 +162,12 @@ export default function ThemeModal() {
                   <Shirt className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
                     <h2
                       id="theme-modal-title"
                       className="font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight"
                     >
                       Pilih Tema Tampilan
                     </h2>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--theme-accent,#D97706)]/15 text-[var(--theme-accent,#D97706)] border border-[var(--theme-accent,#D97706)]/30">
-                      PRO
-                    </span>
-                  </div>
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
                     Ubah atmosfer visual workspace sesuai suasana fokus Anda.
                   </p>
@@ -396,7 +391,7 @@ export default function ThemeModal() {
                       {t.id === 'cosmic-galaxy' && (
                         <div className="absolute inset-0 bg-gradient-to-br from-[#071336] via-[#070811] to-[#130D09] overflow-hidden">
                           {/* Multi-color starfield + galactic micro-stars */}
-                          <div className="absolute top-2 left-4 w-1 h-1 rounded-full bg-[#BFDBFE] opacity-90 animate-pulse" />
+                          <div className="absolute top-2 left-4 w-1 h-1 rounded-full bg-[#BFDBFE] opacity-90" />
                           <div className="absolute top-5 left-9 w-0.5 h-0.5 rounded-full bg-white opacity-85" />
                           <div className="absolute bottom-4 left-6 w-1 h-1 rounded-full bg-[#FDE68A] opacity-80" />
                           <div className="absolute top-3 left-[46%] w-0.5 h-0.5 rounded-full bg-[#E0E7FF] opacity-90" />
@@ -441,7 +436,7 @@ export default function ThemeModal() {
                       {t.id === 'abyssal-teal' && (
                         <div className="absolute inset-0 bg-gradient-to-b from-[#0B120E] via-[#0E1B15] to-[#12241D] overflow-hidden">
                           {/* Langit berbintang */}
-                          <div className="absolute top-2 left-6 w-1 h-1 rounded-full bg-white opacity-85 animate-pulse" />
+                          <div className="absolute top-2 left-6 w-1 h-1 rounded-full bg-white opacity-85" />
                           <div className="absolute top-4 left-20 w-0.5 h-0.5 rounded-full bg-white opacity-70" />
                           <div className="absolute top-2 right-10 w-1 h-1 rounded-full bg-white opacity-90" />
                           <div className="absolute top-6 right-24 w-0.5 h-0.5 rounded-full bg-white opacity-60" />
@@ -497,7 +492,7 @@ export default function ThemeModal() {
                             />
                           </div>
                           {/* Butiran salju */}
-                          <div className="absolute top-2 left-6 w-1 h-1 rounded-full bg-white opacity-90 animate-pulse" />
+                          <div className="absolute top-2 left-6 w-1 h-1 rounded-full bg-white opacity-90" />
                           <div className="absolute top-5 left-14 w-1 h-1 rounded-full bg-white opacity-80" />
                           <div className="absolute top-3 right-8 w-1.5 h-1.5 rounded-full bg-white opacity-95" />
                           <div className="absolute top-7 right-16 w-1 h-1 rounded-full bg-white opacity-70" />
