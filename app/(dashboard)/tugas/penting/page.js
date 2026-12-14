@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 import { useTasks } from "@/lib/task-context";
 import { getKategoriById } from "@/lib/utils";
 
@@ -40,8 +41,8 @@ export default function ImportantTasksPage() {
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#FAFAFA] [html[data-theme='celestial-sky']_&]:text-[#0F172A] tracking-tight">
                 Tugas Penting
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#F59E0B]">
-                {activeCount} prioritas aktif
+              <span className="text-xs font-semibold text-[#F59E0B] tabular-nums">
+                · <NumberTicker value={activeCount} delay={0.08} /> prioritas aktif
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#A1A1AA] [html[data-theme='celestial-sky']_&]:text-[#334155] [html[data-theme='celestial-sky']_&]:font-medium leading-relaxed">
@@ -65,6 +66,7 @@ export default function ImportantTasksPage() {
       ) : (
         <DesktopStaggerGroup
           replayKey={`penting-${importantTasks.length}`}
+          delay={0.1}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {importantTasks.map((task, index) => (

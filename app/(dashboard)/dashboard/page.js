@@ -2,13 +2,12 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Calendar,
   Check,
   CheckCircle2,
   Clock,
-  Star,
   ArrowRight,
   Trash2,
 } from "lucide-react";
@@ -53,7 +52,7 @@ export default function DashboardPage() {
 
   const { data: session } = useSession();
   const currentUser = session?.user || contextUser;
-  const { shouldAnimate } = useMotionTier();
+  const { shouldAnimate, isFullMotion } = useMotionTier();
 
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [isClearCompletedOpen, setIsClearCompletedOpen] = useState(false);
@@ -386,12 +385,12 @@ export default function DashboardPage() {
               </span>
             </div>
 
-            {/* GPU-Composited Progress Bar Track (scaleX, zero layout thrashing) */}
+            {/* GPU-Composited Progress Bar Track (scaleX secondary reveal after card fade-in) */}
             <div className="w-full h-2 rounded-full bg-[var(--glass-border)] overflow-hidden p-0.5">
               <motion.div
                 initial={shouldAnimate ? { scaleX: 0 } : false}
                 animate={{ scaleX: mobileProgressPercent / 100 }}
-                transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: isFullMotion ? 0.58 : 0.46, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[var(--theme-accent,#D97706)] to-[#8FB88F] will-change-transform"
               />
             </div>
@@ -418,7 +417,7 @@ export default function DashboardPage() {
                     <motion.div
                       layoutId="dashboard-mobile-filter-pill"
                       className="absolute inset-0 rounded-xl bg-[var(--theme-accent,#D97706)] shadow-sm pointer-events-none"
-                      transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.85 }}
+                      transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.85 }}
                     />
                   ) : (
                     <div className="absolute inset-0 rounded-xl bg-[var(--theme-accent,#D97706)] shadow-sm pointer-events-none" />
@@ -426,13 +425,13 @@ export default function DashboardPage() {
                 )}
                 <span className="relative z-10">{chip.label}</span>
                 <span
-                  className={`relative z-10 text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                  className={`relative z-10 text-[11px] font-bold tabular-nums ${
                     isActive
-                      ? "bg-black/20 text-black"
-                      : "bg-[var(--glass-border)] text-[var(--text-muted)]"
+                      ? "text-black/80"
+                      : "text-[var(--text-muted)]"
                   }`}
                 >
-                  {chip.count}
+                  <NumberTicker value={chip.count} duration={360} />
                 </span>
               </button>
             );
@@ -447,8 +446,8 @@ export default function DashboardPage() {
               <h2 className="font-heading text-sm font-bold text-[var(--text-primary)]">
                 Agenda Fokus
               </h2>
-              <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                ({mobileAgendaTasks.length})
+              <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+                · <NumberTicker value={mobileAgendaTasks.length} duration={360} />
               </span>
             </div>
             {mobileFilter === "selesai" && mobileAgendaTasks.length > 0 ? (
@@ -545,7 +544,7 @@ export default function DashboardPage() {
           ) : (
             <DesktopStaggerGroup
               replayKey={upcomingDeadlines.length > 0 ? "upcoming-filled" : "upcoming-empty"}
-              delay={0.12}
+              delay={0.11}
               className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 sm:gap-3 sm:overflow-visible sm:mx-0 sm:px-0 sm:pb-0"
             >
               {upcomingDeadlines.map((task) => {
@@ -561,17 +560,17 @@ export default function DashboardPage() {
                     className="w-[85%] min-w-[85%] flex-shrink-0 snap-center sm:w-auto sm:min-w-0 sm:flex-shrink"
                   >
                     <div
-                      className={`h-full p-3.5 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between gap-3 transition-colors duration-200 relative overflow-hidden bg-white/[0.03] [html[data-theme='celestial-sky']_&]:bg-white/65 ${
+                      className={`h-full p-3.5 rounded-xl border flex flex-col justify-between gap-3 transition-colors duration-200 relative overflow-hidden bg-white/[0.03] [html[data-theme='celestial-sky']_&]:bg-white/65 ${
                         isOverdue
-                          ? "border-l-4 border-l-[#E88B8B] hover:border-[var(--glass-border-hover)]"
+                          ? "border-[#E88B8B]/35 hover:border-[#E88B8B]/60"
                           : isToday
-                          ? "border-l-4 border-l-[var(--theme-accent,#D97706)] hover:border-[var(--glass-border-hover)]"
-                          : "hover:border-[var(--glass-border-hover)]"
+                          ? "border-[var(--theme-accent,#D97706)]/35 hover:border-[var(--theme-accent,#D97706)]/60"
+                          : "border-[var(--glass-border)] hover:border-[var(--glass-border-hover)]"
                       }`}
                     >
-                      {/* Status Ambient Tint & Subtle Accent Gradient (SielloMita Standard) */}
+                      {/* Subtle Semantic Ambient Wash (1px hairline card, zero thick left stripe) */}
                       <div
-                        className={`pointer-events-none absolute inset-0 rounded-xl opacity-20 ${
+                        className={`pointer-events-none absolute inset-0 rounded-xl opacity-15 ${
                           isOverdue
                             ? "bg-gradient-to-br from-[#E88B8B]/30 via-transparent to-transparent"
                             : isToday
@@ -585,21 +584,23 @@ export default function DashboardPage() {
                         <p className="text-xs font-semibold text-[var(--text-primary)] truncate" title={task.judul}>
                           {task.judul}
                         </p>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 text-[11px] min-w-0 truncate">
                           {kat && (
-                            <span
-                              className="text-[10px] px-2 py-0.5 rounded-full font-medium border border-[var(--glass-border)]"
-                              style={{
-                                backgroundColor: `${kat.warna}20`,
-                                color: kat.warna,
-                              }}
-                            >
-                              {kat.nama}
-                            </span>
+                            <>
+                              <span
+                                className="font-medium truncate"
+                                style={{ color: kat.warna }}
+                              >
+                                {kat.nama}
+                              </span>
+                              <span aria-hidden="true" className="text-[var(--text-muted)] shrink-0">
+                                ·
+                              </span>
+                            </>
                           )}
                           <span
                             suppressHydrationWarning={true}
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            className={`font-semibold truncate tabular-nums ${
                               isOverdue
                                 ? "text-[#E88B8B]"
                                 : isToday
@@ -613,13 +614,13 @@ export default function DashboardPage() {
                       </div>
 
                       <div className="flex items-center justify-between pt-2 relative z-10">
-                        <span suppressHydrationWarning={true} className="text-[10px] text-[var(--text-muted)]">
+                        <span suppressHydrationWarning={true} className="text-[11px] text-[var(--text-muted)] tabular-nums">
                           {formatTanggal(task.deadline, activeTimeZone).split(",")[1] || ""}
                         </span>
                         <button
                           type="button"
                           onClick={() => toggleComplete(task.id)}
-                          className="min-h-[44px] min-w-[44px] -mr-2 -my-2 inline-flex items-center justify-center text-xs font-semibold text-[#8FB88F] hover:text-[var(--text-primary)] transition-colors"
+                          className="min-h-[44px] min-w-[44px] -mr-2 -my-2 inline-flex items-center justify-center text-xs font-semibold text-[#8FB88F] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                           title="Tandai Selesai"
                         >
                           <Check className="w-3.5 h-3.5 mr-1" />
@@ -646,8 +647,8 @@ export default function DashboardPage() {
                 <Calendar className="w-4 h-4 text-[var(--theme-accent,#D97706)]" />
                 <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">Tugas Hari Ini</h2>
                 {todayTasksList.length > 0 && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--theme-accent,#D97706)]/15 text-[var(--theme-accent,#D97706)] border border-[var(--theme-accent,#D97706)]/30">
-                    {todayTasksList.length}
+                  <span className="text-xs font-semibold text-[var(--theme-accent,#D97706)] tabular-nums">
+                    · <NumberTicker value={todayTasksList.length} delay={0.14} />
                   </span>
                 )}
               </div>
@@ -670,7 +671,7 @@ export default function DashboardPage() {
             ) : (
               <DesktopStaggerGroup
                 replayKey={todayTasksList.length > 0 ? "today-filled" : "today-empty"}
-                delay={0.18}
+                delay={0.14}
                 className="space-y-3"
               >
                 {todayTasksList.map((task, idx) => (
@@ -719,7 +720,7 @@ export default function DashboardPage() {
             ) : (
               <DesktopStaggerGroup
                 replayKey={recentTasksList.length > 0 ? "recent-filled" : "recent-empty"}
-                delay={0.22}
+                delay={0.18}
                 className="space-y-3"
               >
                 {recentTasksList.map((task, idx) => (

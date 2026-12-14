@@ -18,16 +18,17 @@ const MOTION_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 /**
  * MotionContainer
  *
- * Pembungkus section/panel berbasis GSAP dengan Tiered Motion:
- * - Desktop ('full', >= 1024px): Fade-in (opacity 0->1) + slide up (y 16->0) + scale (0.98->1),
- *   stagger 80ms per level delay, plus ScrollTrigger once untuk elemen di bawah fold.
- * - Tablet & Mobile ('lite', < 1024px): Fade-in + slide tipis (y 10->0) GPU-only tanpa scale/ambient gradient.
+ * Pembungkus section/panel berbasis GSAP dengan Tiered Motion (Snappy Premium 70ms):
+ * - Desktop & Tablet ('full', >= 768px termasuk Advan Sketsa 3 Portrait/Landscape):
+ *   Fade-in (opacity 0->1) + slide up (y 16->0) + scale (0.98->1),
+ *   stagger 70ms per level delay, plus ScrollTrigger once untuk elemen di bawah fold.
+ * - Smartphone ('lite', < 768px): Fade-in + slide tipis (y 10->0) + scale halus (0.99->1) GPU-only.
  * - Reduced Motion ('none'): Kontainer <div> statis murni tanpa animasi.
  */
 export default function MotionContainer({
   children,
   delay = 0,
-  duration = 0.38,
+  duration = 0.34,
   className = '',
   gradient = true,
   yOffset = 16,
@@ -36,7 +37,7 @@ export default function MotionContainer({
   animateEntrance = true,
   ...props
 }) {
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, isFullMotion, canHover } = useMotionTier();
   const containerRef = useRef(null);
   const isOverflowVisible = overflowVisible || className.includes('overflow-visible');
 
@@ -48,11 +49,11 @@ export default function MotionContainer({
     let rafId = null;
     const mm = gsap.matchMedia();
 
-    const activeY = isDesktop ? yOffset : Math.min(yOffset, 10);
-    const activeScale = isDesktop ? initialScale : 1;
-    const activeDuration = isDesktop ? duration : Math.min(duration, 0.28);
-    const stepDelay = isDesktop ? 0.08 : 0.055;
-    const maxDelay = isDesktop ? 0.36 : 0.2;
+    const activeY = isFullMotion ? yOffset : Math.min(yOffset, 10);
+    const activeScale = isFullMotion ? initialScale : Math.max(initialScale, 0.99);
+    const activeDuration = isFullMotion ? duration : Math.min(duration, 0.25);
+    const stepDelay = isFullMotion ? 0.07 : 0.05;
+    const maxDelay = isFullMotion ? 0.32 : 0.18;
 
     mm.add(MOTION_MEDIA_QUERY, () => {
       const rect = el.getBoundingClientRect();
@@ -117,13 +118,13 @@ export default function MotionContainer({
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.22,
+            duration: 0.2,
             ease: 'power2.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,visibility,willChange',
           });
         }
-      }, 950);
+      }, 900);
 
       return () => {
         if (rafId !== null) {
@@ -146,7 +147,7 @@ export default function MotionContainer({
       }
       mm.revert();
     };
-  }, [shouldAnimate, isDesktop, animateEntrance, delay, duration, yOffset, initialScale]);
+  }, [shouldAnimate, isFullMotion, animateEntrance, delay, duration, yOffset, initialScale]);
 
   return (
     <div
@@ -158,8 +159,8 @@ export default function MotionContainer({
       )}
       {...props}
     >
-      {/* Subtle Ambient Accent Gradient (Desktop only) */}
-      {isDesktop && gradient && (
+      {/* Subtle Ambient Accent Gradient (Fine-pointer desktop only) */}
+      {canHover && gradient && (
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--theme-glow-subtle,rgba(255,255,255,0.06))] via-transparent to-transparent opacity-20 z-0"
           aria-hidden="true"

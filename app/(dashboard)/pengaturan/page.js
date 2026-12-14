@@ -74,7 +74,7 @@ export default function SettingsPage() {
         </div>
       </MotionContainer>
 
-      <DesktopStaggerGroup replayKey="settings-cards" className="space-y-8">
+      <DesktopStaggerGroup replayKey="settings-cards" delay={0.1} className="space-y-8">
         {/* Card 1: Profil Pengguna */}
         <DesktopCardHover roundedClass="rounded-2xl">
           <section className="glass-panel p-5 sm:p-6 rounded-2xl space-y-5">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
   X,
@@ -16,18 +16,23 @@ import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 import CustomSelect from "@/components/ui/CustomSelect";
 import TaskScopeSwitcher from "@/components/tugas/TaskScopeSwitcher";
 import CollabApprovalBanner from "@/components/tugas/CollabApprovalBanner";
 import { useTasks } from "@/lib/task-context";
+import { useMotionTier } from "@/lib/use-desktop-motion";
 import { getKategoriById, cn } from "@/lib/utils";
 import { getActiveSubtasks } from "@/lib/sync/subtasks";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import DashboardSkeleton from "@/components/ui/DashboardSkeleton";
 
 function AllTasksContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const cariQuery = searchParams.get("cari") || "";
+  const kategoriQuery = searchParams.get("kategori") || "";
+  const resolvedKategori = kategoriQuery === "none" || /^\d+$/.test(kategoriQuery) ? kategoriQuery : "all";
 
   const {
     tasks,
@@ -41,22 +46,27 @@ function AllTasksContent() {
   } = useTasks();
 
   const [search, setSearch] = useState(cariQuery);
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState(resolvedKategori);
   const [selectedStatus, setSelectedStatus] = useState("pending");
   const [currentPage, setCurrentPage] = useState(1);
   const [direction, setDirection] = useState(0);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [isClearCompletedOpen, setIsClearCompletedOpen] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+  const { shouldAnimate, canHover } = useMotionTier();
+  const shouldReduceMotion = !shouldAnimate;
 
   const ITEMS_PER_PAGE = 6;
 
-  // Sync with URL query parameter
+  // Sync with URL query parameters (pencarian & deep-link kategori dari Sidebar)
   useEffect(() => {
-    if (cariQuery) {
-      setSearch(cariQuery);
-    }
+    setSearch(cariQuery);
   }, [cariQuery]);
+
+  useEffect(() => {
+    setSelectedCategory(resolvedKategori);
+    setDirection(0);
+    setCurrentPage(1);
+  }, [resolvedKategori]);
 
   // Filter tasks based on search, category, and status
   const filteredTasks = useMemo(() => {
@@ -115,6 +125,9 @@ function AllTasksContent() {
     setSelectedStatus("pending");
     setDirection(0);
     setCurrentPage(1);
+    if (cariQuery || kategoriQuery) {
+      router.replace("/tugas", { scroll: false });
+    }
   }
 
   const SNAPPY_EASING = [0.23, 1, 0.32, 1];
@@ -132,8 +145,8 @@ function AllTasksContent() {
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                 Semua Tugas
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)] shadow-sm">
-                {filteredTasks.length} tugas
+              <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                · <NumberTicker value={filteredTasks.length} delay={0.08} /> tugas
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -168,29 +181,33 @@ function AllTasksContent() {
                   setCurrentPage(1);
                 }}
                 className={cn(
-                  "relative min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 shrink-0 flex items-center gap-2 select-none cursor-pointer active:scale-[0.97]",
+                  "relative min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200 shrink-0 flex items-center gap-2 select-none cursor-pointer active:scale-[0.97]",
                   isSelected
                     ? "text-[var(--text-primary)] font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {isSelected && (
-                  <motion.div
-                    layoutId="task-status-filter-pill"
-                    className="absolute inset-0 bg-[var(--glass-border)] rounded-lg shadow-sm pointer-events-none"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
+                  shouldAnimate ? (
+                    <motion.div
+                      layoutId="task-status-filter-pill"
+                      className="absolute inset-0 bg-[var(--glass-border)] rounded-lg shadow-sm pointer-events-none"
+                      transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.85 }}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-[var(--glass-border)] rounded-lg shadow-sm pointer-events-none" />
+                  )
                 )}
                 <span className="relative z-10">{tab.label}</span>
                 <span
                   className={cn(
-                    "relative z-10 text-[10px] px-1.5 py-0.5 rounded-full font-bold transition-colors duration-200",
+                    "relative z-10 text-[11px] font-semibold tabular-nums transition-colors duration-200",
                     isSelected
-                      ? "bg-[var(--glass-border)] text-[var(--text-primary)]"
-                      : "bg-[var(--glass-bg)] text-[var(--text-muted)]"
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)]"
                   )}
                 >
-                  {tab.count}
+                  <NumberTicker value={tab.count} duration={360} />
                 </span>
               </button>
             );
@@ -237,6 +254,14 @@ function AllTasksContent() {
                 setSelectedCategory(val);
                 setDirection(0);
                 setCurrentPage(1);
+                const params = new URLSearchParams(searchParams.toString());
+                if (val === "all") {
+                  params.delete("kategori");
+                } else {
+                  params.set("kategori", val);
+                }
+                const nextQuery = params.toString();
+                router.replace(nextQuery ? `/tugas?${nextQuery}` : "/tugas", { scroll: false });
               }}
               categories={categories}
               className="w-full"
@@ -276,6 +301,7 @@ function AllTasksContent() {
         <div className="space-y-6">
           <DesktopStaggerGroup
             replayKey={`${selectedStatus}|${selectedCategory}|${search}|${currentPage}`}
+            delay={0.14}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {paginatedTasks.map((task, index) => (
@@ -309,7 +335,7 @@ function AllTasksContent() {
                     setCurrentPage((p) => Math.max(p - 1, 1));
                   }}
                   disabled={currentPage === 1}
-                  whileHover={shouldReduceMotion || currentPage === 1 ? undefined : { scale: 1.02 }}
+                  whileHover={!canHover || currentPage === 1 ? undefined : { scale: 1.02 }}
                   whileTap={shouldReduceMotion || currentPage === 1 ? undefined : { scale: 0.96 }}
                   transition={{ duration: 0.15, ease: SNAPPY_EASING }}
                   aria-label="Halaman sebelumnya"
@@ -358,7 +384,7 @@ function AllTasksContent() {
                     setCurrentPage((p) => Math.min(p + 1, totalPages));
                   }}
                   disabled={currentPage === totalPages}
-                  whileHover={shouldReduceMotion || currentPage === totalPages ? undefined : { scale: 1.02 }}
+                  whileHover={!canHover || currentPage === totalPages ? undefined : { scale: 1.02 }}
                   whileTap={shouldReduceMotion || currentPage === totalPages ? undefined : { scale: 0.96 }}
                   transition={{ duration: 0.15, ease: SNAPPY_EASING }}
                   aria-label="Halaman selanjutnya"

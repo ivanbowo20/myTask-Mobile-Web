@@ -13,6 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 import DashboardSkeleton from "@/components/ui/DashboardSkeleton";
 import { useTasks } from "@/lib/task-context";
 import { useMotionTier } from "@/lib/use-desktop-motion";
@@ -84,8 +85,8 @@ function CollaborationContent() {
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                 Kolaborasi Tugas
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)]">
-                {sharedTasks.length} aktif
+              <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                · <NumberTicker value={sharedTasks.length} delay={0.08} /> aktif
               </span>
               <span
                 className={cn(
@@ -239,6 +240,7 @@ function CollaborationContent() {
       ) : (
         <DesktopStaggerGroup
           replayKey={`collab-${statusFilter}-${search}`}
+          delay={0.12}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {filteredTasks.map((task, idx) => {
@@ -247,6 +249,7 @@ function CollaborationContent() {
               <div
                 key={task.id}
                 id={`collab-task-${task.id}`}
+                data-card-reveal={shouldAnimate ? "" : undefined}
                 className={cn(
                   "rounded-xl transition-all",
                   isHighlighted && "ring-2 ring-[var(--theme-accent,#D97706)]"

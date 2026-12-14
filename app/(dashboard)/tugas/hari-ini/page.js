@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 import { useTasks } from "@/lib/task-context";
 import {
   formatTanggalSederhana,
@@ -47,8 +48,8 @@ export default function TodayTasksPage() {
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                 Tugas Hari Ini
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--theme-accent,#D97706)]/15 border border-[var(--theme-accent,#D97706)]/30 text-[var(--theme-accent,#D97706)]">
-                {pendingCount} belum selesai
+              <span className="text-xs font-semibold text-[var(--theme-accent,#D97706)] tabular-nums">
+                · <NumberTicker value={pendingCount} delay={0.08} /> belum selesai
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -72,6 +73,7 @@ export default function TodayTasksPage() {
       ) : (
         <DesktopStaggerGroup
           replayKey={`hari-ini-${todayTasks.length}`}
+          delay={0.1}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           {todayTasks.map((task, index) => (

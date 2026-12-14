@@ -22,6 +22,7 @@ import NotebookCategoryPills from '@/components/notebook/NotebookCategoryPills';
 import AssignNotesModal from '@/components/notebook/AssignNotesModal';
 import MotionContainer from '@/components/ui/MotionContainer';
 import { DesktopStaggerGroup, DesktopCardHover } from '@/components/ui/DesktopCardMotion';
+import NumberTicker from '@/components/ui/NumberTicker';
 import { useNotebooks } from '@/lib/notebook-context';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -103,8 +104,8 @@ export default function NotebookPage() {
               <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-zinc-100 [html[data-theme='celestial-sky']_&]:text-[#0F172A]">
                 Catatan Materi
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300 border border-white/[0.06] [html[data-theme='celestial-sky']_&]:bg-white/80 [html[data-theme='celestial-sky']_&]:text-slate-800 [html[data-theme='celestial-sky']_&]:border-sky-200/60 shadow-sm">
-                {stats.total} Catatan
+              <span className="text-xs font-semibold text-zinc-300 [html[data-theme='celestial-sky']_&]:text-slate-700 tabular-nums">
+                · <NumberTicker value={stats.total} delay={0.08} /> catatan
               </span>
             </div>
             <p className="hidden sm:block text-xs sm:text-sm text-zinc-400 [html[data-theme='celestial-sky']_&]:text-[#334155] [html[data-theme='celestial-sky']_&]:font-medium max-w-2xl leading-relaxed">
@@ -379,12 +380,15 @@ export default function NotebookPage() {
               {/* Section 1: Pinned / Important Notebooks (If any) */}
               {pinnedNotebooks.length > 0 && (
                 <section className="space-y-3.5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--theme-accent,#0284C7)]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-accent,#0284C7)] tabular-nums">
                     <Star className="w-3.5 h-3.5 fill-[var(--theme-accent,#0284C7)]" />
-                    <span>Materi Penting Dipin ({pinnedNotebooks.length})</span>
+                    <span>
+                      Materi Penting Dipin · <NumberTicker value={pinnedNotebooks.length} duration={360} />
+                    </span>
                   </div>
                   <DesktopStaggerGroup
                     replayKey={`pinned|${selectedCategory}|${dateFilter}|${sortBy}|${searchQuery}`}
+                    delay={0.12}
                     className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
                   >
                     {pinnedNotebooks.map((nb) => (
@@ -400,13 +404,16 @@ export default function NotebookPage() {
               {otherNotebooks.length > 0 && (
                 <section className="space-y-3.5">
                   {pinnedNotebooks.length > 0 && (
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400 [html[data-theme='celestial-sky']_&]:text-slate-600 tabular-nums">
                       <FileText className="w-3.5 h-3.5" />
-                      <span>Catatan Lainnya ({otherNotebooks.length})</span>
+                      <span>
+                        Catatan Lainnya · <NumberTicker value={otherNotebooks.length} duration={360} />
+                      </span>
                     </div>
                   )}
                   <DesktopStaggerGroup
                     replayKey={`other|${selectedCategory}|${dateFilter}|${sortBy}|${searchQuery}`}
+                    delay={pinnedNotebooks.length > 0 ? 0.16 : 0.12}
                     className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
                   >
                     {otherNotebooks.map((nb) => (

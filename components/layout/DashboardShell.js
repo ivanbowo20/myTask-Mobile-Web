@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, Suspense, useState, useEffect, useContext } from "react";
+import React, { Component, Suspense, useState, useEffect, useContext, useMemo, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { AnimatePresence, motion, useIsPresent } from "framer-motion";
@@ -79,7 +79,7 @@ class SafeModalBoundary extends Component {
 
 export default function DashboardShell({ children }) {
   const pathname = usePathname();
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, isFullMotion } = useMotionTier();
   const {
     tasks,
     categories,
@@ -125,6 +125,8 @@ export default function DashboardShell({ children }) {
 
   // Mount pengumuman fitur hanya jika belum pernah dilihat sebelumnya
   const [showWhatsNew, setShowWhatsNew] = useState(false);
+  const [isSidebarPinned, setIsSidebarPinned] = useState(false);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -132,8 +134,32 @@ export default function DashboardShell({ children }) {
       if (seen !== "true") {
         setShowWhatsNew(true);
       }
+      const savedPin = localStorage.getItem("mytask_sidebar_pinned");
+      if (savedPin === "true") {
+        setIsSidebarPinned(true);
+      }
     } catch (_) {}
   }, []);
+
+  const handleToggleSidebarPin = useCallback(() => {
+    setIsSidebarPinned((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("mytask_sidebar_pinned", next ? "true" : "false");
+      } catch (_) {}
+      return next;
+    });
+  }, []);
+
+  const categoryTaskCounts = useMemo(() => {
+    const counts = {};
+    for (const task of tasks) {
+      if (!task.selesai && task.kategoriId) {
+        counts[task.kategoriId] = (counts[task.kategoriId] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [tasks]);
 
   return (
     <div className="min-h-[100dvh] flex flex-col overflow-x-clip">
@@ -157,7 +183,7 @@ export default function DashboardShell({ children }) {
       />
 
       <div className="flex-1 flex pt-[calc(4rem+env(safe-area-inset-top,0px))]">
-        {/* Left Sidebar (Desktop Only) */}
+        {/* Left Sidebar (Desktop & Tablet Landscape >= 1024px) */}
         <Sidebar
           badges={{
             total: stats.total,
@@ -169,25 +195,40 @@ export default function DashboardShell({ children }) {
             notifikasi: stats.overdue + stats.today + (stats.collabNotifCount || 0),
             notebook: notebookTotal,
           }}
+          categories={categories}
+          categoryTaskCounts={categoryTaskCounts}
+          onOpenAddCategory={openAddCategory}
+          isPinned={isSidebarPinned}
+          onTogglePin={handleToggleSidebarPin}
         />
 
-        {/* Main Workspace Content (Compact Apple Rail Margin lg:ml-16 membebaskan 192px kanvas pemandangan) */}
-        <main className="flex-1 lg:ml-16 min-w-0 p-4 sm:p-6 lg:p-8 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 overflow-y-auto transition-[margin] duration-300">
+        {/* Main Workspace Content (Rail lg:ml-16 atau Push-Content lg:ml-60 saat Sidebar di-pin) */}
+        <main
+          className={`flex-1 ${
+            isSidebarPinned ? "lg:ml-60" : "lg:ml-16"
+          } min-w-0 p-4 sm:p-6 lg:p-8 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 overflow-y-auto transition-[margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]`}
+        >
           <div className="max-w-6xl mx-auto">
             {shouldAnimate ? (
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={pathname}
-                  initial={{ opacity: 0, y: isDesktop ? 10 : 6 }}
+                  initial={{
+                    opacity: 0,
+                    y: isFullMotion ? 12 : 8,
+                    scale: isFullMotion ? 0.985 : 0.992,
+                  }}
                   animate={{
                     opacity: 1,
                     y: 0,
-                    transition: { duration: isDesktop ? 0.22 : 0.18, ease: PAGE_EASE },
+                    scale: 1,
+                    transition: { duration: isFullMotion ? 0.24 : 0.19, ease: PAGE_EASE },
                   }}
                   exit={{
                     opacity: 0,
-                    y: isDesktop ? -6 : -4,
-                    transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
+                    y: isFullMotion ? -6 : -4,
+                    scale: isFullMotion ? 0.992 : 0.996,
+                    transition: { duration: 0.12, ease: [0.4, 0, 1, 1] },
                   }}
                   className="w-full"
                 >

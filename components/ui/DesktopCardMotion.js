@@ -19,9 +19,10 @@ const MOTION_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 /**
  * DesktopStaggerGroup
  *
- * Orkestrator GSAP + ScrollTrigger dengan Tiered Motion:
- * - Desktop ('full', >= 1024px): opacity 0->1, y 16->0, scale 0.98->1, jeda 80ms, durasi 0.36s.
- * - Tablet & Mobile ('lite', < 1024px): opacity 0->1, y 10->0, tanpa scale/hover listener (GPU-only).
+ * Orkestrator GSAP + ScrollTrigger dengan Tiered Motion (Snappy Premium 70ms):
+ * - Desktop & Tablet ('full', >= 768px termasuk Advan Sketsa 3 Portrait/Landscape):
+ *   opacity 0->1, y 16->0, scale 0.98->1, jeda 70ms, durasi 0.34s (total above-fold < 0.65s).
+ * - Smartphone ('lite', < 768px): opacity 0->1, y 10->0, scale 0.99->1, GPU-only ringan.
  * - Kartu di bawah fold memakai ScrollTrigger.batch (once: true) saat discroll masuk layar.
  * - replayKey memutar ulang stagger halus saat filter / kategori / paginasi berubah.
  */
@@ -29,15 +30,15 @@ export function DesktopStaggerGroup({
   children,
   className = '',
   replayKey = 'default',
-  stagger = 0.08,
-  duration = 0.36,
+  stagger = 0.07,
+  duration = 0.34,
   yOffset = 16,
   initialScale = 0.98,
   delay = 0,
   itemSelector = ':scope > [data-card-reveal]',
   ...rest
 }) {
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, isFullMotion } = useMotionTier();
   const containerRef = useRef(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -48,10 +49,10 @@ export function DesktopStaggerGroup({
     let rafId = null;
     const mm = gsap.matchMedia();
 
-    const activeY = isDesktop ? yOffset : Math.min(yOffset, 10);
-    const activeScale = isDesktop ? initialScale : 1;
-    const activeDuration = isDesktop ? duration : Math.min(duration, 0.26);
-    const activeDelay = isDesktop ? delay : Math.min(delay, 0.14);
+    const activeY = isFullMotion ? yOffset : Math.min(yOffset, 10);
+    const activeScale = isFullMotion ? initialScale : Math.max(initialScale, 0.99);
+    const activeDuration = isFullMotion ? duration : Math.min(duration, 0.24);
+    const activeDelay = isFullMotion ? Math.min(delay, 0.24) : Math.min(delay, 0.12);
 
     mm.add(MOTION_MEDIA_QUERY, () => {
       const items = Array.from(container.querySelectorAll(itemSelector));
@@ -70,9 +71,11 @@ export function DesktopStaggerGroup({
         }
       }
 
-      const activeStagger = isDesktop
-        ? stagger
-        : Math.min(stagger, 0.24 / Math.max(aboveFold.length - 1, 1), 0.05);
+      // Jaga total durasi cascade above-the-fold tetap snappy (< 0.65s)
+      const maxSpread = isFullMotion ? 0.32 : 0.22;
+      const activeStagger = isFullMotion
+        ? Math.min(stagger, maxSpread / Math.max(aboveFold.length - 1, 1))
+        : Math.min(stagger, maxSpread / Math.max(aboveFold.length - 1, 1), 0.045);
 
       if (aboveFold.length > 0) {
         gsap.fromTo(
@@ -98,7 +101,7 @@ export function DesktopStaggerGroup({
       }
 
       if (belowFold.length > 0) {
-        const batchStagger = isDesktop ? stagger : 0.045;
+        const batchStagger = isFullMotion ? Math.min(stagger, 0.07) : 0.045;
         gsap.set(belowFold, {
           autoAlpha: 0,
           y: activeY,
@@ -142,13 +145,13 @@ export function DesktopStaggerGroup({
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.22,
+            duration: 0.2,
             ease: 'power2.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,visibility,willChange',
           });
         }
-      }, 950);
+      }, 900);
 
       return () => {
         if (rafId !== null) {
@@ -171,7 +174,7 @@ export function DesktopStaggerGroup({
       }
       mm.revert();
     };
-  }, [shouldAnimate, isDesktop, replayKey, stagger, duration, yOffset, initialScale, delay, itemSelector]);
+  }, [shouldAnimate, isFullMotion, replayKey, stagger, duration, yOffset, initialScale, delay, itemSelector]);
 
   return (
     <div ref={containerRef} className={className} {...rest}>
@@ -183,10 +186,11 @@ export function DesktopStaggerGroup({
 /**
  * DesktopCardHover
  *
- * Pembungkus kartu hybrid dengan Tiered Motion:
- * - Lapisan luar membawa atribut [data-card-reveal] untuk GSAP stagger entrance di Desktop & Tablet/Mobile.
- * - Desktop ('full', >= 1024px): Framer Motion whileHover={{ y: -4 }} + rim glow 1.5px mengikuti kursor.
- * - Tablet & Mobile ('lite', < 1024px): Merender div luar statis tanpa motion hover / mouse listener.
+ * Pembungkus kartu hybrid berbasis kemampuan pointer (canHover):
+ * - Lapisan luar selalu membawa atribut [data-card-reveal] untuk GSAP stagger 70ms di Desktop, Tablet, & Mobile.
+ * - Perangkat Mouse/Trackpad (`canHover: true`): Framer Motion whileHover={{ y: -4 }} + rim glow 1.5px mengikuti kursor.
+ * - Perangkat Layar Sentuh (`canHover: false`, misal Advan Sketsa 3 Portrait/Landscape & HP):
+ *   Nol listener mouse / hover lengket, diganti tactile press ringan GPU-only (`active:scale-[0.985]`).
  */
 export function DesktopCardHover({
   children,
@@ -199,24 +203,27 @@ export function DesktopCardHover({
   enableReveal = true,
   ...rest
 }) {
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, canHover } = useMotionTier();
   const cardRef = useRef(null);
 
   const handleMouseMove = useCallback(
     (e) => {
-      if (!isDesktop || !enableGlow || !cardRef.current) return;
+      if (!canHover || !enableGlow || !cardRef.current) return;
       const rect = cardRef.current.getBoundingClientRect();
       cardRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
       cardRef.current.style.setProperty('--my', `${e.clientY - rect.top}px`);
     },
-    [isDesktop, enableGlow]
+    [canHover, enableGlow]
   );
 
-  if (!isDesktop) {
+  if (!canHover) {
     return (
       <div
         data-card-reveal={enableReveal && shouldAnimate ? '' : undefined}
-        className={cn('h-full w-full', className)}
+        className={cn(
+          'h-full w-full transition-transform duration-150 ease-out active:scale-[0.985]',
+          className
+        )}
         {...rest}
       >
         {children}

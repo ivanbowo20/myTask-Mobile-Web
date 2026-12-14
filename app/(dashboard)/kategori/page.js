@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import MotionContainer from "@/components/ui/MotionContainer";
 import { DesktopStaggerGroup } from "@/components/ui/DesktopCardMotion";
+import NumberTicker from "@/components/ui/NumberTicker";
 import { useTasks } from "@/lib/task-context";
 import { detectIconByCategoryName } from "@/lib/constants";
 
@@ -68,8 +69,8 @@ export default function CategoriesPage() {
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                 Kategori Tugas
               </h1>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-secondary)] shadow-sm">
-                {categories.length} kategori
+              <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                · <NumberTicker value={categories.length} delay={0.08} /> kategori
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -137,6 +138,7 @@ export default function CategoriesPage() {
       ) : (
         <DesktopStaggerGroup
           replayKey={`kategori-${categories.length}`}
+          delay={0.12}
           className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"
         >
           {categories.map((cat) => (

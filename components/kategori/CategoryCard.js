@@ -47,7 +47,7 @@ export default function CategoryCard({
   onDelete,
 }) {
   const { nama, warna, icon } = kategori;
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, isFullMotion, canHover } = useMotionTier();
   const progressPercent = Math.min(jumlahTugas * 10, 100);
 
   const IconComponent =
@@ -56,8 +56,8 @@ export default function CategoryCard({
   return (
     <DesktopCardHover roundedClass="rounded-xl sm:rounded-2xl">
       <div className="glass-card group relative h-full rounded-xl sm:rounded-2xl p-3.5 sm:p-5 [html[data-theme='celestial-sky']_&]:bg-white/85 [html[data-theme='celestial-sky']_&]:border-sky-200/60 shadow-sm transition-colors duration-200 flex flex-col justify-between gap-3 select-none overflow-hidden">
-        {/* Subtle Ambient Accent Gradient (Desktop only) */}
-        {isDesktop && (
+        {/* Subtle Ambient Accent Gradient (Fine-pointer desktop only) */}
+        {canHover && (
           <div
             className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--theme-glow-subtle,transparent)] via-transparent to-transparent opacity-25 z-0"
             aria-hidden="true"
@@ -68,7 +68,9 @@ export default function CategoryCard({
         <div className="relative z-10 flex items-start justify-between gap-2">
           {/* Icon Badge with Category Accent */}
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-300 lg:group-hover:scale-110 lg:group-hover:rotate-6 lg:group-hover:shadow-sm"
+            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-300 ${
+              canHover ? "group-hover:scale-110 group-hover:rotate-6" : ""
+            }`}
             style={{
               backgroundColor: `${warna}26`,
               borderColor: `${warna}40`,
@@ -110,11 +112,11 @@ export default function CategoryCard({
             {nama}
           </h3>
           <p className="text-[11px] sm:text-xs text-zinc-300 [html[data-theme='celestial-sky']_&]:text-slate-600 font-medium tabular-nums">
-            <NumberTicker value={jumlahTugas} /> tugas
+            <NumberTicker value={jumlahTugas} delay={0.1} /> tugas
           </p>
         </div>
 
-        {/* GPU-Composited Progress Bar (scaleX, smooth morph without reset) */}
+        {/* GPU-Composited Progress Bar (scaleX secondary reveal after card fade-in) */}
         <div className="relative z-10 w-full h-1.5 rounded-full bg-white/[0.06] [html[data-theme='celestial-sky']_&]:bg-slate-200/80 overflow-hidden">
           {shouldAnimate ? (
             <motion.div
@@ -123,8 +125,8 @@ export default function CategoryCard({
               initial={{ scaleX: 0 }}
               animate={{ scaleX: progressPercent / 100 }}
               transition={{
-                duration: isDesktop ? 0.55 : 0.4,
-                delay: 0.12,
+                duration: isFullMotion ? 0.52 : 0.38,
+                delay: 0.16,
                 ease: [0.16, 1, 0.3, 1],
               }}
             />

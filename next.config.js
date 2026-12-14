@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
+const isVercel = process.env.VERCEL === "1";
 
 const nextConfig = {
   output: "standalone",
@@ -8,7 +9,7 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react", "framer-motion", "@phosphor-icons/react"],
   },
   async headers() {
     const scriptSrc = isProd
@@ -17,6 +18,10 @@ const nextConfig = {
     const connectSrc = isProd
       ? "connect-src 'self' https: wss://*.supabase.co"
       : "connect-src 'self' https: ws: wss:";
+    // Ketat DENY di Vercel; di luar Vercel (AI Studio dev/shared preview) izinkan iframe AI Studio
+    const frameAncestors = isVercel
+      ? "frame-ancestors 'none'"
+      : "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.usercontent.goog";
     const cspValue = [
       "default-src 'self'",
       scriptSrc,
@@ -27,7 +32,7 @@ const nextConfig = {
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self' https://accounts.google.com",
-      "frame-ancestors 'none'",
+      frameAncestors,
     ].join("; ");
 
     const securityHeaders = [
@@ -43,10 +48,14 @@ const nextConfig = {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
           },
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
+          ...(isVercel
+            ? [
+                {
+                  key: "X-Frame-Options",
+                  value: "DENY",
+                },
+              ]
+            : []),
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",

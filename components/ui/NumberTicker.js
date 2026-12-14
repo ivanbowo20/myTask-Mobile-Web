@@ -23,7 +23,7 @@ export default function NumberTicker({
   duration,
   className = '',
 }) {
-  const { shouldAnimate, isDesktop } = useMotionTier();
+  const { shouldAnimate, isFullMotion } = useMotionTier();
   const targetValue = Math.max(0, Math.round(Number(value) || 0));
   const [displayValue, setDisplayValue] = useState(targetValue);
   const currentRef = useRef(targetValue);
@@ -52,10 +52,10 @@ export default function NumberTicker({
       typeof duration === 'number'
         ? duration
         : isInitialPlay
-        ? isDesktop
-          ? 700
-          : 520
-        : 360;
+        ? isFullMotion
+          ? 620
+          : 480
+        : 340;
     const startDelayMs = isInitialPlay ? Math.max(0, delay) * 1000 : 0;
 
     let rafId = null;
@@ -102,7 +102,7 @@ export default function NumberTicker({
         cancelAnimationFrame(rafId);
       }
     };
-  }, [targetValue, shouldAnimate, isDesktop, delay, duration]);
+  }, [targetValue, shouldAnimate, isFullMotion, delay, duration]);
 
   const formatted = format ? numberFormatter.format(displayValue) : String(displayValue);
 
